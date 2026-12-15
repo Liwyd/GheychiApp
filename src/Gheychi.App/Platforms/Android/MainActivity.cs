@@ -249,6 +249,12 @@ public class MainActivity : AvaloniaMainActivity
             return;
         }
 
+        if (requestCode == SamsungDictation.RequestCode)
+        {
+            SamsungDictation.Complete(resultCode == Result.Ok ? data?.GetStringArrayListExtra(RecognizerIntent.ExtraResults)?.FirstOrDefault() : null);
+            return;
+        }
+
         if (requestCode != VoiceSearchRequestCode)
             return;
 

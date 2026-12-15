@@ -1974,6 +1974,21 @@
   <data name="Settings_IconLight" xml:space="preserve">
     <value>Light</value>
   </data>
+  <data name="Samsung_Dictate" xml:space="preserve">
+    <value>Voice input</value>
+  </data>
+  <data name="Samsung_DictationUnavailable" xml:space="preserve">
+    <value>Voice input is not available on this device.</value>
+  </data>
+  <data name="Samsung_Conversations" xml:space="preserve">
+    <value>Conversations</value>
+  </data>
+  <data name="Samsung_Contacts" xml:space="preserve">
+    <value>Contacts</value>
+  </data>
+  <data name="Samsung_ScrollTop" xml:space="preserve">
+    <value>Scroll to top</value>
+  </data>
   <data name="Settings_InterfaceStyle" xml:space="preserve">
     <value>Interface style</value>
   </data>

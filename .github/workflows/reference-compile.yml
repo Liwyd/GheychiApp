@@ -1,0 +1,24 @@
+name: Samsung reference compile
+on:
+  push:
+    branches: ['codex/samsung-reference']
+permissions:
+  contents: read
+jobs:
+  compile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: |
+            10.0.x
+            11.0.x
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - run: dotnet workload install android
+      - run: dotnet build src/Gheychi.App/Gheychi.App.csproj -c Debug -p:GheychiSelfUpdate=false -p:InstallAndroidDependencies=true -p:AcceptAndroidSDKLicenses=True -p:AndroidSdkDirectory="$ANDROID_HOME"
+      - run: dotnet test tests/Gheychi.Core.Tests && dotnet test tests/Gheychi.Infrastructure.Tests

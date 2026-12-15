@@ -9,7 +9,7 @@ public static class MessageAppearance
 {
     public static bool Original => !OneUi;
     public static IBrush ComposerFill => OneUi ? Palette.Pick("#F0F0F0", "#252525") : Surface;
-    public static FontFamily Font { get; } = new("SamsungOne, SamsungOneUI, sans-serif");
+    public static FontFamily Font { get; } = new("One UI Sans, SamsungOne, SamsungOneUI, sans-serif");
     public static IBrush ChromeText => Palette.Pick("#3B4954", "#BCC8D0");
     public static IBrush ChromeFill => Palette.Pick("#F9F9F9", "#252525");
     public static IBrush BottomSelection => Palette.Pick("#DDDDDD", "#3D3D3D");
@@ -17,7 +17,8 @@ public static class MessageAppearance
     public static IBrush Unread => Palette.Brush("#F36C16");
     public static Thickness InboxContentMargin => OneUi ? new(0, 240, 0, 80) : new(0, 10, 0, 0);
     public static double InboxHeroHeight => OneUi ? 240 : 0;
-    public static double ChatBodySize => OneUi ? 14 : TextScale.Body;
+    public static double ChatBodySize => OneUi ? Math.Round(14 * TextScale.Current / TextScale.Steps[TextScale.DefaultStep] * 2) / 2 : TextScale.Body;
+    public static double ChatLineHeight => ChatBodySize * 23 / 14;
     public static double ChatMetaSize => OneUi ? 10.5 : TextScale.Meta;
     public static IBrush ChatCanvas => OneUi ? Palette.Pick("#FCFCFC", "#171717") : Canvas;
     public static IBrush IncomingBubble => OneUi ? Palette.Pick("#DFE4EA", "#273033") : Palette.Pick("#FFFFFF", "#1C1F24");

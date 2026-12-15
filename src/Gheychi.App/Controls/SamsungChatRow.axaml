@@ -11,7 +11,7 @@
     <c:BubbleBorder Grid.Column="{Binding SamsungBubbleColumn}" Tag="bubble" Padding="12,6" CornerRadius="14" Background="{Binding SamsungBubbleFill}"
                     BorderBrush="{Binding SearchStroke}" StrokeThickness="{Binding SearchStrokeThickness}" MaxWidth="240">
      <TextBlock Classes="body" c:RichText.Message="{Binding}" c:RichText.LinkBrush="{Binding SamsungTextFill}" FontFamily="{x:Static theme:MessageAppearance.Font}" FontSize="{x:Static theme:MessageAppearance.ChatBodySize}"
-                Foreground="{Binding SamsungTextFill}" TextWrapping="Wrap" LineHeight="23" />
+                Foreground="{Binding SamsungTextFill}" TextWrapping="Wrap" LineHeight="{x:Static theme:MessageAppearance.ChatLineHeight}" />
     </c:BubbleBorder>
     <StackPanel Grid.Column="{Binding SamsungTimeColumn}" Margin="4,0,4,4" VerticalAlignment="Bottom" Spacing="2">
      <TextBlock Text="{Binding Time}" FontFamily="{x:Static theme:MessageAppearance.Font}" FontWeight="SemiBold" FontSize="10.5" Foreground="{x:Static theme:MessageAppearance.Secondary}" />

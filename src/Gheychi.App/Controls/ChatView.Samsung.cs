@@ -24,6 +24,7 @@ public partial class ChatView
         Composer.ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto");
         Grid.SetColumn(ComposerInput, 1);
         Grid.SetColumn(SimButton, 0);
+        Avalonia.Automation.AutomationProperties.SetName(SimButton, LocalizationManager.Instance["Chat_MoreOptions"]);
         SimButton.Width = SimButton.Height = 36;
         SimButton.Background = Brushes.Transparent;
         SimButton.Margin = new Thickness(0, 0, 12, 0);

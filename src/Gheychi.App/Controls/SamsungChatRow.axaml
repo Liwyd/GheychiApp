@@ -8,7 +8,7 @@
   </Border>
   <StackPanel Grid.Column="1" HorizontalAlignment="{Binding SamsungAlignment}" Spacing="4">
    <Grid ColumnDefinitions="Auto,Auto">
-    <c:BubbleBorder Grid.Column="{Binding SamsungBubbleColumn}" Tag="bubble" Padding="12,6" CornerRadius="14" Background="{Binding SamsungBubbleFill}"
+    <c:BubbleBorder x:Name="MessageBubble" Grid.Column="{Binding SamsungBubbleColumn}" Tag="bubble" Padding="12,6" CornerRadius="14" Background="{Binding SamsungBubbleFill}"
                     BorderBrush="{Binding SearchStroke}" StrokeThickness="{Binding SearchStrokeThickness}" MaxWidth="240">
      <TextBlock Classes="body" c:RichText.Message="{Binding}" c:RichText.LinkBrush="{Binding SamsungTextFill}" FontFamily="{x:Static theme:MessageAppearance.Font}" FontSize="{x:Static theme:MessageAppearance.ChatBodySize}"
                 Foreground="{Binding SamsungTextFill}" TextWrapping="Wrap" LineHeight="{x:Static theme:MessageAppearance.ChatLineHeight}" />

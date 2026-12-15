@@ -1,5 +1,2 @@
 <?xml version="1.0" encoding="utf-8"?>
-<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-    <item><shape android:shape="rectangle"><corners android:radius="28dp" /><gradient android:angle="315" android:startColor="#06C5F4" android:centerColor="#00A4EE" android:endColor="#0075D6" /></shape></item>
-    <item android:drawable="@drawable/appicon_samsung_foreground" />
-</layer-list>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android"><item android:drawable="@drawable/appicon_samsung_legacy" /></layer-list>

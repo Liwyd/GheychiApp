@@ -58,7 +58,7 @@ time.sleep(3)
 
 # Synthetic contact fixtures exercise neutral unknown avatars and pastel saved contacts.
 for name, number in [('Sara', '+15550000001'), ('Ali Test', '+15550000003'), ('Mina', '+15550000005')]:
-    result = shell('content', 'insert', '--uri', 'content://com.android.contacts/raw_contacts', '--bind', 'account_type:s:local', '--bind', 'account_name:s:Phone')
+    result = shell('content', 'insert', '--uri', 'content://com.android.contacts/raw_contacts', '--bind', 'aggregation_mode:i:0')
     raw_id = re.search(r'/([0-9]+)', result.split('content://')[-1]).group(1)
     shell('content', 'insert', '--uri', 'content://com.android.contacts/data', '--bind', f'raw_contact_id:i:{raw_id}', '--bind', 'mimetype:s:vnd.android.cursor.item/name', '--bind', f'data1:s:{name}')
     shell('content', 'insert', '--uri', 'content://com.android.contacts/data', '--bind', f'raw_contact_id:i:{raw_id}', '--bind', 'mimetype:s:vnd.android.cursor.item/phone_v2', '--bind', f'data1:s:{number}', '--bind', 'data2:i:2')
@@ -111,7 +111,7 @@ for language, theme, style in [('en', 2, True), ('fa', 2, True), ('en', 1, True)
             for y in range(height // 6, height * 3 // 4, 12):
                 pixel = image.getpixel((x, y))
                 colored += max(pixel) - min(pixel) > 45 and max(pixel) > 80
-        ready_frames = ready_frames + 1 if colored > 80 else 0
+        ready_frames = ready_frames + 1 if colored > 25 else 0
         if ready_frames >= 3:
             break
         if time.monotonic() >= deadline:

@@ -2,6 +2,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Media;
+using Avalonia.VisualTree;
 using Gheychi.App.Theming;
 using Gheychi.App.ViewModels;
 
@@ -26,6 +27,8 @@ public partial class SamsungInboxChrome : UserControl
         InitializeComponent();
         ContactsList.Tapped += OnContactTapped;
     }
+
+    public bool OwnsCategoryGesture(Visual? source) => source is not null && (ReferenceEquals(source, FolderCapsule) || FolderCapsule.IsVisualAncestorOf(source));
 
     public void SetScroll(double offset)
     {

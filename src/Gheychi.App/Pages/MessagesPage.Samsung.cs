@@ -97,7 +97,7 @@ public partial class MessagesPage
             var selected = await SamsungChoice([loc["Tab_Settings"], loc["Tab_Spam"], loc["Messages_Archive"]]);
             if (selected == 0) MainView.Current?.ShowSettings();
             else if (selected == 1) MainView.Current?.ShowSpam();
-            else if (selected == 2) { OnSwipeStarted(); await SettleArchiveAsync(true, 0, 0); }
+            else if (selected == 2) { OnSwipeStarted(); _swipeDragging = false; await SettleArchiveAsync(true, 0, 0); }
         }
         catch (Exception ex) { System.Diagnostics.Debug.WriteLine($"Opening inbox menu failed: {ex}"); }
     }

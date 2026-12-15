@@ -1205,7 +1205,8 @@ public partial class MessagesPage : UserControl, IPageSwipeClient
 
     // The tabs scroll sideways on their own: a drag that starts on them must not open the archive.
     public bool CanSwipeFrom(Visual? source) =>
-        source is null || !FolderScroll.IsVisible || (!ReferenceEquals(source, FolderScroll) && !FolderScroll.IsVisualAncestorOf(source));
+        _samsungChrome?.OwnsCategoryGesture(source) != true &&
+        (source is null || !FolderScroll.IsVisible || (!ReferenceEquals(source, FolderScroll) && !FolderScroll.IsVisualAncestorOf(source)));
 
     private async void OnAddToFolderTapped(object? sender, TappedEventArgs e)
     {

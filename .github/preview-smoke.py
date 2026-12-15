@@ -81,10 +81,11 @@ for language, theme, style in [('en', 2, True), ('fa', 2, True), ('en', 1, True)
         ('boolean', 'one_ui_style_v1', style),
     ])
     adb('logcat', '-c')
-    shell('am', 'start', '-n', activity)
+    shell('am', 'start', '-W', '-n', activity)
     # Debug builds on an emulator can take longer than the activity's first frame to load the inbox.
     # Wait for colored avatars at the edges of the list, excluding the central splash logo.
     deadline = time.monotonic() + 60
+    ready_frames = 0
     while True:
         shot = adb('exec-out', 'screencap', '-p')
         image = Image.open(io.BytesIO(shot)).convert('RGB')
@@ -94,7 +95,8 @@ for language, theme, style in [('en', 2, True), ('fa', 2, True), ('en', 1, True)
             for y in range(height // 6, height * 3 // 4, 12):
                 pixel = image.getpixel((x, y))
                 colored += max(pixel) - min(pixel) > 45 and max(pixel) > 80
-        if colored > 80:
+        ready_frames = ready_frames + 1 if colored > 80 else 0
+        if ready_frames >= 3:
             break
         if time.monotonic() >= deadline:
             screenshot('inbox-load-timeout')
@@ -102,7 +104,8 @@ for language, theme, style in [('en', 2, True), ('fa', 2, True), ('en', 1, True)
             raise AssertionError('Inbox rows did not render before the deadline')
         time.sleep(2)
     name = f'{"one-ui" if style else "original"}-{language}-{"dark" if theme == 2 else "light"}'
-    screenshot(name)
+    # Save the exact frame that passed the check, avoiding a theme-transition race.
+    (out / f'{name}.png').write_bytes(shot)
     logs = adb('logcat', '-d').decode(errors='replace')
     (out / f'{name}.log').write_text(logs)
     assert 'FATAL EXCEPTION' not in logs and 'Unhandled exception' not in logs, name

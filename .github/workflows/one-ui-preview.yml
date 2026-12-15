@@ -1,0 +1,73 @@
+name: One UI preview APK
+
+# Fork-only integration build; the four feature PRs do not include this workflow.
+on:
+  push:
+    branches: ['codex/one-ui-preview']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: one-ui-preview-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+  AVALONIA_TELEMETRY_OPTOUT: 1
+
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: |
+            10.0.x
+            11.0.x
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Install Android workload
+        run: dotnet workload install android
+      - name: Core tests
+        run: dotnet test tests/Gheychi.Core.Tests -c Release
+      - name: Label the side-by-side preview
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          for folder, label in [('values', 'Gheychi Preview'), ('values-fa', 'قیچی آزمایشی')]:
+              path = Path('src/Gheychi.App/Resources') / folder / 'strings.xml'
+              import re
+              path.write_text(re.sub(r'(<string name="app_name">).*?(</string>)', rf'\g<1>{label}\g<2>', path.read_text()))
+          PY
+      - name: Build universal preview APK
+        run: >-
+          dotnet build src/Gheychi.App/Gheychi.App.csproj -c Debug
+          -p:RuntimeIdentifiers=android-arm%3Bandroid-arm64%3Bandroid-x64
+          -p:ApplicationId=com.evergreen.gheychiapp.preview
+          -p:ApplicationDisplayVersion=1.0-oneui-preview.${{ github.run_number }}
+          -p:ApplicationVersion=${{ github.run_number }}
+          -p:GheychiSelfUpdate=false
+          -p:AndroidPackageFormats=apk
+          -p:InstallAndroidDependencies=true
+          -p:AcceptAndroidSDKLicenses=True
+          -p:AndroidSdkDirectory="$ANDROID_HOME"
+      - name: Infrastructure tests
+        run: dotnet test tests/Gheychi.Infrastructure.Tests -c Release
+      - name: Upload signed APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Gheychi-OneUI-preview
+          path: src/Gheychi.App/bin/Debug/net11.0-android/*-Signed.apk
+          if-no-files-found: error
+      - name: Compile Play variant
+        run: >-
+          dotnet build src/Gheychi.App/Gheychi.App.csproj -c Debug
+          -p:ApplicationId=ir.whdyr.gheychiapp.preview
+          -p:GheychiSelfUpdate=false -p:GheychiGooglePlayBuild=true
+          -p:AndroidSdkDirectory="$ANDROID_HOME"

@@ -22,7 +22,7 @@ internal static class MessageNotifier
     private const int MinConversationsForSummary = 2;
 
     internal static readonly int AccentColor = global::Android.Graphics.Color.ParseColor(ThemeState.Accent.Hex(AccentRole.Solid, false)).ToArgb();
-    private static int _smallIcon;
+
 
     /// <summary>A new message arrived: alert, unless <paramref name="silent"/>.</summary>
     public static void Show(Context context, IncomingMessage message, bool silent) =>
@@ -123,11 +123,15 @@ internal static class MessageNotifier
         builder.SetSilent(silent);
         builder.SetContentIntent(OpenIntent(context, threadId, address, name, subId));
         // A code that is still fresh is one tap from the clipboard, before the other actions.
-        if (FreshCode(last) is { } code)
-            builder.AddAction(BuildCopyCodeAction(context, threadId, address, subId, code));
+        var code = FreshCode(last);
+        if (code is { } freshCode)
+            builder.AddAction(BuildCopyCodeAction(context, threadId, address, subId, freshCode));
         if (ThreadProfileActions.CanReply(address))
             builder.AddAction(BuildReplyAction(context, threadId, address, subId));
         builder.AddAction(BuildMarkReadAction(context, threadId, address, subId));
+        // Android renders at most three actions. Fresh OTPs retain their existing copy action.
+        if (code is null && ThreadProfileActions.CanCall(address))
+            builder.AddAction(BuildCallAction(context, threadId, address));
         if (!Gheychi.App.Services.AppPreferences.ShowContentOnLockScreen)
         {
             // Android shows the public version only where the phone's own lock-screen setting hides sensitive content.
@@ -143,6 +147,8 @@ internal static class MessageNotifier
         conversations.Add(id);
 
         manager.Notify(id, notification);
+        if (incoming is not null && !silent && !onlyAlertOnce)
+            NotificationScreenWake.TryWake(context, address);
         if (conversations.Count >= MinConversationsForSummary)
             manager.Notify(NotificationIds.SummaryId, BuildSummary(context, conversations.Count));
     }
@@ -268,6 +274,22 @@ internal static class MessageNotifier
         return action.Build()!;
     }
 
+    private static NotificationCompat.Action BuildCallAction(Context context, long threadId, string address)
+    {
+        // An activity PendingIntent opens the dialer directly, including from a locked phone.
+        // It never places a call or needs CALL_PHONE permission.
+        var uri = global::Android.Net.Uri.Parse("tel:" + global::Android.Net.Uri.Encode(address));
+        var intent = new Intent(Intent.ActionDial, uri);
+        intent.SetFlags(ActivityFlags.NewTask);
+        var pending = PendingIntent.GetActivity(context,
+            NotificationIds.RequestCode(threadId, NotificationIds.PendingSlot.Open), intent,
+            PendingIntentFlags.UpdateCurrent | PendingIntentFlags.Immutable);
+        var action = new NotificationCompat.Action.Builder(0, LocalizationManager.Instance["Profile_Call"], pending);
+        action.SetSemanticAction(NotificationCompat.Action.SemanticActionCall);
+        action.SetShowsUserInterface(true);
+        return action.Build()!;
+    }
+
     private static Intent ActionIntent(Context context, string action, long threadId, string address, int subId)
     {
         var intent = new Intent(context, typeof(NotificationActionReceiver));
@@ -280,9 +302,14 @@ internal static class MessageNotifier
 
     internal static int SmallIcon(Context context)
     {
-        if (_smallIcon == 0)
-            _smallIcon = context.Resources?.GetIdentifier("ic_stat_message", "drawable", context.PackageName) ?? 0;
-
-        return _smallIcon != 0 ? _smallIcon : context.ApplicationInfo?.Icon ?? 0;
+        // Read the preference for each post: changing the icon does not require a restart.
+        var name = Services.AppPreferences.NotificationIcon switch
+        {
+            "samsung" => "ic_stat_samsung",
+            "bubble" => "ic_stat_bubble",
+            _ => "ic_stat_message"
+        };
+        var icon = context.Resources?.GetIdentifier(name, "drawable", context.PackageName) ?? 0;
+        return icon != 0 ? icon : context.ApplicationInfo?.Icon ?? 0;
     }
 }

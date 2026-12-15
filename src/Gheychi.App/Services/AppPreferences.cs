@@ -39,6 +39,7 @@ public static class AppPreferences
     }
 
     public const string IconGheychi = "gheychi";
+    public const string IconSamsung = "samsung";
     public const string IconStock = "stock";
     public const string IconBubble = "bubble";
     public const string IconDots = "dots";
@@ -115,6 +116,18 @@ public static class AppPreferences
     {
         get => Preferences.Default.Get(LastFolderKey, string.Empty);
         set => Preferences.Default.Set(LastFolderKey, value);
+    }
+
+    public static string NotificationIcon
+    {
+        get => Preferences.Default.Get("notification_icon_v1", "message");
+        set => Preferences.Default.Set("notification_icon_v1", value);
+    }
+
+    public static bool WakeScreenOnMessage
+    {
+        get => Preferences.Default.Get("notification_wake_screen_v1", false);
+        set => Preferences.Default.Set("notification_wake_screen_v1", value);
     }
 
     public static bool ShowContentOnLockScreen

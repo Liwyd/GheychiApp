@@ -1,6 +1,8 @@
 """Fork-only device smoke check using synthetic messages; never touches a user's phone."""
 from pathlib import Path
 import re
+import io
+from PIL import Image
 import shlex
 import subprocess
 import time
@@ -49,7 +51,7 @@ shell('run-as', package, 'mkdir', '-p', 'shared_prefs')
 messages = [
     ('TejaratBank', 'انتقال به 2344*502229 مبلغ 28,700,000 ریال — 2026/12/16', 0),
     ('+15550000001', 'Pinned conversation — قرار فردا ساعت ۱۰، Café 24', 1),
-    ('+15550000002', 'سلام! فایل meeting-notes.pdf رسید؛ ساعت 6:30 هماهنگیم؟', 0),
+    ('+15550000002', 'سلام! فایل meeting-notes.pdf رسید؛ ساعت ۶٫۳۰ هماهنگیم؟', 0),
     ('+15550000003', 'Dinner at 7? I will send the address shortly.', 1),
     ('+15550000004', 'کد پیگیری سفارش شما AB-2048 است. ممنون از خریدتان.', 0),
     ('+15550000005', 'Hello سارا — see you tomorrow 😊', 1),
@@ -80,7 +82,25 @@ for language, theme, style in [('en', 2, True), ('fa', 2, True), ('en', 1, True)
     ])
     adb('logcat', '-c')
     shell('am', 'start', '-n', activity)
-    time.sleep(6)
+    # Debug builds on an emulator can take longer than the activity's first frame to load the inbox.
+    # Wait for colored avatars at the edges of the list, excluding the central splash logo.
+    deadline = time.monotonic() + 60
+    while True:
+        shot = adb('exec-out', 'screencap', '-p')
+        image = Image.open(io.BytesIO(shot)).convert('RGB')
+        width, height = image.size
+        colored = 0
+        for x in list(range(0, width // 4, 12)) + list(range(width * 3 // 4, width, 12)):
+            for y in range(height // 6, height * 3 // 4, 12):
+                pixel = image.getpixel((x, y))
+                colored += max(pixel) - min(pixel) > 45 and max(pixel) > 80
+        if colored > 80:
+            break
+        if time.monotonic() >= deadline:
+            screenshot('inbox-load-timeout')
+            (out / 'timeout.log').write_bytes(adb('logcat', '-d'))
+            raise AssertionError('Inbox rows did not render before the deadline')
+        time.sleep(2)
     name = f'{"one-ui" if style else "original"}-{language}-{"dark" if theme == 2 else "light"}'
     screenshot(name)
     logs = adb('logcat', '-d').decode(errors='replace')
@@ -95,6 +115,8 @@ time.sleep(5)
 notifications = shell('dumpsys', 'notification', '--noredact')
 (out / 'notifications.txt').write_text(notifications)
 assert package in notifications, 'No incoming message notification found'
+for action in ['Reply', 'Mark as read', 'Call']:
+    assert f'\"{action}\" -> PendingIntent' in notifications, f'Missing notification action: {action}'
 shell('cmd', 'statusbar', 'expand-notifications')
 time.sleep(2)
 screenshot('incoming-notification')

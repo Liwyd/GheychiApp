@@ -12,6 +12,7 @@ public static class MessageAppearance
     public static FontFamily Font { get; } = new("SamsungOne, SamsungOneUI, sans-serif");
     public static IBrush ChromeText => Palette.Pick("#3B4954", "#BCC8D0");
     public static IBrush ChromeFill => Palette.Pick("#F9F9F9", "#252525");
+    public static IBrush BottomSelection => Palette.Pick("#DDDDDD", "#3D3D3D");
     public static IBrush ChromeSelection => Palette.Pick("#D9DDE0", "#3C4347");
     public static IBrush Unread => Palette.Brush("#F36C16");
     public static Thickness InboxContentMargin => OneUi ? new(0, 240, 0, 80) : new(0, 10, 0, 0);

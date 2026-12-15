@@ -10,7 +10,7 @@
                 <Border Width="30" Height="30" CornerRadius="15" VerticalAlignment="Center"
                         Background="{Binding AvatarBgColor}" ui:AvatarPhoto.Address="{Binding PhotoAddress}" ui:AvatarPhoto.Hidden="{Binding IsSelected}">
                     <Panel>
-                        <ui:Icon IsVisible="{Binding SamsungShowPerson}" Data="{StaticResource Icon.Person}" Width="20" Height="20"
+                        <ui:Icon IsVisible="{Binding SamsungShowPerson}" Data="{StaticResource Icon.Person}" Width="18" Height="18"
                                  Foreground="{Binding AvatarTextColor}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                         <ui:AvatarText IsVisible="{Binding SamsungShowInitials}" Text="{Binding SamsungInitials}" FontFamily="{x:Static theme:MessageAppearance.Font}"
                                        FontSize="16" Foreground="White" />

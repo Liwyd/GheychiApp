@@ -1974,6 +1974,9 @@
   <data name="Settings_IconLight" xml:space="preserve">
     <value>Light</value>
   </data>
+  <data name="Samsung_Schedule" xml:space="preserve">
+    <value>Schedule message</value>
+  </data>
   <data name="Samsung_Dictate" xml:space="preserve">
     <value>Voice input</value>
   </data>

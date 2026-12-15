@@ -19,6 +19,7 @@ public partial class ChatView
         if (!MessageAppearance.OneUi) return;
         var selector = (ChatTemplateSelector)this.FindResource("ChatSelector")!;
         var template = (IDataTemplate)this.FindResource("SamsungMessage")!;
+        selector.DateSeparatorTemplate = (IDataTemplate)this.FindResource("SamsungDate")!;
         selector.IncomingTemplate = selector.IncomingLinkTemplate = selector.OutgoingTemplate = selector.OutgoingLinkTemplate = template;
         Composer.ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto");
         Grid.SetColumn(ComposerInput, 1);
@@ -60,13 +61,32 @@ public partial class ChatView
         SamsungVoiceButton.IsVisible = true;
     }
 
+    private async void ShowSamsungComposerActions(TappedEventArgs e)
+    {
+        try
+        {
+            if (Vm is not { } vm) return;
+            var loc = LocalizationManager.Instance;
+            var choices = new List<string> { loc["Chat_Emoji"], loc["Samsung_Schedule"] };
+            if (vm.ActiveSims.Count > 1) choices.Add(loc["Chat_Sim"]);
+            var picked = await Dialogs.ActionSheetAsync(loc["Chat_MoreOptions"], loc["Chat_Cancel"], null, choices.ToArray());
+            if (!ReferenceEquals(vm, Vm)) return;
+            if (picked == loc["Chat_Emoji"]) OnEmojiTapped(this, e);
+            else if (picked == loc["Samsung_Schedule"]) await ScheduleSamsungOrOriginalDraftAsync(vm);
+            else if (picked == loc["Chat_Sim"]) vm.ToggleSim();
+        }
+        catch (Exception ex) { System.Diagnostics.Debug.WriteLine($"Composer actions unavailable: {ex}"); }
+    }
+
     private async void OnSamsungVoiceTapped(object? sender, TappedEventArgs e)
     {
         try
         {
+            var target = Vm;
+            var threadId = target?.Thread.ThreadId;
             var text = await SamsungDictation.RequestAsync(LocalizationManager.Instance["Chat_MessageHint"]);
-            if (!string.IsNullOrWhiteSpace(text) && Vm is { } vm)
-                vm.Draft = string.IsNullOrWhiteSpace(vm.Draft) ? text : vm.Draft + " " + text;
+            if (!string.IsNullOrWhiteSpace(text) && target is not null && ReferenceEquals(target, Vm) && target.Thread.ThreadId == threadId)
+                target.Draft = string.IsNullOrWhiteSpace(target.Draft) ? text : target.Draft + " " + text;
         }
         catch (Exception ex)
         {

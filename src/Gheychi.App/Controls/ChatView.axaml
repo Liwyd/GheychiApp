@@ -10,6 +10,9 @@
              x:DataType="vm:ChatViewModel">
 
     <UserControl.Resources>
+        <DataTemplate x:Key="SamsungDate" x:DataType="vm:DateSeparatorItem">
+            <TextBlock Text="{Binding Text}" FontFamily="{x:Static theme:MessageAppearance.Font}" FontWeight="Bold" FontSize="10.5" Foreground="{x:Static theme:MessageAppearance.Secondary}" Margin="0,16,0,20" HorizontalAlignment="Center" />
+        </DataTemplate>
         <DataTemplate x:Key="SamsungMessage" x:DataType="vm:ChatMessage"><c:SamsungChatRow /></DataTemplate>
         <!--
             Message row templates. The list builds a row once per kind and re-binds it to the next message of that kind

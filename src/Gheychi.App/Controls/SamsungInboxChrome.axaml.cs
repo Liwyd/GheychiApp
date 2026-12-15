@@ -45,8 +45,8 @@ public partial class SamsungInboxChrome : UserControl
     {
         _contacts = show;
         ContactsSurface.IsVisible = show;
-        ContactsTab.Background = show ? MessageAppearance.ChromeSelection : Brushes.Transparent;
-        ConversationsTab.Background = show ? Brushes.Transparent : MessageAppearance.ChromeSelection;
+        ContactsTab.Background = show ? MessageAppearance.BottomSelection : Brushes.Transparent;
+        ConversationsTab.Background = show ? Brushes.Transparent : MessageAppearance.BottomSelection;
         HeroTitle.IsVisible = !show;
         Toolbar.IsVisible = !show;
         ScrollTopButton.IsVisible = false;

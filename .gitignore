@@ -9,3 +9,8 @@ riderModule.iml
 
 # Trained and released by the sms-spam-dataset repository; the build fetches it.
 src/Gheychi.App/Assets/SpamModel/
+
+# Android signing keys are private; only public certificates belong in git.
+*.keystore
+*.jks
+*.p12

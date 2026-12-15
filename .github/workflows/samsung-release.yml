@@ -1,0 +1,123 @@
+name: Signed Samsung reference preview
+on:
+  push:
+    branches: ['codex/samsung-reference']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: signed-samsung-reference
+  cancel-in-progress: true
+env:
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+  AVALONIA_TELEMETRY_OPTOUT: 1
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 65
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: |
+            10.0.x
+            11.0.x
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Install Android workload and NDK
+        run: |
+          dotnet workload install android
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;27.2.12479018" > /dev/null
+      - name: Restore persistent signing identity
+        env:
+          PREVIEW_KEYSTORE_BASE64: ${{ secrets.PREVIEW_KEYSTORE_BASE64 }}
+        run: |
+          test -n "$PREVIEW_KEYSTORE_BASE64"
+          umask 077
+          printf '%s' "$PREVIEW_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/preview-release.p12"
+      - name: Label preview
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          for folder,label in [('values','Gheychi Preview'),('values-fa','قیچی آزمایشی')]:
+              path=Path('src/Gheychi.App/Resources')/folder/'strings.xml'
+              path.write_text(re.sub(r'(<string name="app_name">).*?(</string>)',rf'\g<1>{label}\g<2>',path.read_text()))
+          PY
+      - name: Core tests
+        run: dotnet test tests/Gheychi.Core.Tests -c Release
+      - name: Publish signed Native AOT universal APK
+        env:
+          PREVIEW_KEYSTORE_PASSWORD: ${{ secrets.PREVIEW_KEYSTORE_PASSWORD }}
+          PREVIEW_KEY_ALIAS: ${{ secrets.PREVIEW_KEY_ALIAS }}
+          PREVIEW_KEY_PASSWORD: ${{ secrets.PREVIEW_KEY_PASSWORD }}
+        run: >-
+          dotnet publish src/Gheychi.App/Gheychi.App.csproj -c Release
+          -p:GheychiAbi=android-arm%3Bandroid-arm64%3Bandroid-x64
+          -p:ApplicationId=com.evergreen.gheychiapp.preview
+          -p:ApplicationDisplayVersion=1.0-samsung.${{ github.run_number }}
+          -p:ApplicationVersion=$((1000 + ${{ github.run_number }}))
+          -p:GheychiSelfUpdate=false
+          -p:AndroidPackageFormat=apk
+          -p:AndroidKeyStore=true
+          -p:AndroidSigningKeyStore="$RUNNER_TEMP/preview-release.p12"
+          -p:AndroidSigningStorePass=env:PREVIEW_KEYSTORE_PASSWORD
+          -p:AndroidSigningKeyAlias="$PREVIEW_KEY_ALIAS"
+          -p:AndroidSigningKeyPass=env:PREVIEW_KEY_PASSWORD
+          -p:InstallAndroidDependencies=true -p:AcceptAndroidSDKLicenses=True
+          -p:AndroidSdkDirectory="$ANDROID_HOME"
+          -p:AndroidNdkDirectory="$ANDROID_HOME/ndk/27.2.12479018"
+      - name: Infrastructure tests and dependency audit
+        run: |
+          dotnet test tests/Gheychi.Infrastructure.Tests -c Release
+          dotnet list src/Gheychi.Infrastructure/Gheychi.Infrastructure.csproj package --vulnerable --include-transitive
+      - name: Verify release identity and package
+        run: |
+          mkdir -p /tmp/preview-apk
+          cp src/Gheychi.App/bin/Release/net11.0-android/publish/*-Signed.apk /tmp/preview-apk/Gheychi-Samsung-preview.apk
+          apk=/tmp/preview-apk/Gheychi-Samsung-preview.apk
+          buildtools=$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)
+          "$buildtools/apksigner" verify --verbose --print-certs "$apk" | tee /tmp/preview-apk/signature.txt
+          expected=$(openssl x509 -in design/preview-signing.pem -outform DER | sha256sum | cut -d ' ' -f1)
+          actual=$(sed -n 's/Signer #1 certificate SHA-256 digest: //p' /tmp/preview-apk/signature.txt)
+          test "$actual" = "$expected"
+          test "$("$ANDROID_HOME/cmdline-tools/latest/bin/apkanalyzer" manifest debuggable "$apk")" = false
+          if unzip -l "$apk" | grep -q libcoreclr.so; then exit 1; fi
+          cd /tmp/preview-apk
+          sha256sum Gheychi-Samsung-preview.apk > SHA256SUMS.txt
+      - name: Upload signed build
+        uses: actions/upload-artifact@v4
+        with:
+          name: Samsung-signed-APK
+          path: /tmp/preview-apk/
+      - name: Prepare emulator
+        run: |
+          python3 -m pip install pillow
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Verify exact signed release on Android 15
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          script: python3 .github/reference-smoke.py
+      - name: Upload screenshots and logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Samsung-reference-evidence
+          path: preview-smoke/
+          if-no-files-found: warn
+      - name: Publish signed prerelease in fork
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "samsung-reference-${{ github.run_number }}" /tmp/preview-apk/* preview-smoke/*.png \
+            --repo "${{ github.repository }}" --target "${{ github.sha }}" \
+            --title "Samsung reference preview ${{ github.run_number }}" --prerelease --notes-file design/SAMSUNG-PREVIEW.md

@@ -960,6 +960,7 @@ public partial class ChatView : UserControl
 
     private void OnSimTap(object? sender, TappedEventArgs e)
     {
+        if (MessageAppearance.OneUi) { ShowSamsungComposerActions(e); return; }
         if (Vm is not { ActiveSims.Count: > 1 } vm)
             return;
 

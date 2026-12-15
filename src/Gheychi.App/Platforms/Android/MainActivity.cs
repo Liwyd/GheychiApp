@@ -8,6 +8,7 @@ using Android.Views;
 using AndroidX.Core.View;
 using Avalonia.Android;
 using Gheychi.App.Gestures;
+using Gheychi.App.Platforms.Android;
 using Gheychi.App.Platforms.Android.Notifications;
 
 namespace Gheychi.App;

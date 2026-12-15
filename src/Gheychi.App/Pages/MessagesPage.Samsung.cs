@@ -26,8 +26,8 @@ public partial class MessagesPage
         ThreadsList.ItemTemplate = (IDataTemplate)this.FindResource("SamsungRow")!;
         _samsungChrome = new SamsungInboxChrome { DataContext = vm };
         _samsungChrome.Bind(IsVisibleProperty, new Binding(nameof(vm.IsNotSelectionMode)));
-        _samsungChrome.SearchRequested += () => OnSearchBarTapped(this, new Avalonia.Input.TappedEventArgs());
-        _samsungChrome.ComposeRequested += () => OnComposeTapped(this, new Avalonia.Input.TappedEventArgs());
+        _samsungChrome.SearchRequested += OnSearchBarTapped;
+        _samsungChrome.ComposeRequested += OnComposeTapped;
         _samsungChrome.TopRequested += () => ScrollAnimator.ToTop(_threadsScroll);
         _samsungChrome.AddFolderRequested += AddSamsungFolder;
         _samsungChrome.FilterRequested += FilterSamsungInbox;

@@ -10,11 +10,11 @@ namespace Gheychi.App.Controls;
 /// <summary>Overlay chrome; the virtualized conversation list remains owned by MessagesPage.</summary>
 public partial class SamsungInboxChrome : UserControl
 {
-    public event Action? SearchRequested;
+    public event EventHandler<TappedEventArgs>? SearchRequested;
     public event Action? MoreRequested;
     public event Action? FilterRequested;
     public event Action? AddFolderRequested;
-    public event Action? ComposeRequested;
+    public event EventHandler<TappedEventArgs>? ComposeRequested;
     public event Action? TopRequested;
     public event Action? ContactsRequested;
     public event Action<FolderPill, bool>? FolderRequested;
@@ -65,11 +65,11 @@ public partial class SamsungInboxChrome : UserControl
     }
     private void OnFolderTapped(object? sender, TappedEventArgs e) { if ((sender as Control)?.DataContext is FolderPill pill) FolderRequested?.Invoke(pill, false); }
     private void OnFolderHolding(object? sender, HoldingRoutedEventArgs e) { if (e.HoldingState == HoldingState.Started && (sender as Control)?.DataContext is FolderPill pill) FolderRequested?.Invoke(pill, true); }
-    private void OnSearchTapped(object? sender, TappedEventArgs e) => SearchRequested?.Invoke();
+    private void OnSearchTapped(object? sender, TappedEventArgs e) => SearchRequested?.Invoke(this, e);
     private void OnMoreTapped(object? sender, TappedEventArgs e) => MoreRequested?.Invoke();
     private void OnFilterTapped(object? sender, TappedEventArgs e) => FilterRequested?.Invoke();
     private void OnAddFolderTapped(object? sender, TappedEventArgs e) => AddFolderRequested?.Invoke();
-    private void OnComposeTapped(object? sender, TappedEventArgs e) => ComposeRequested?.Invoke();
+    private void OnComposeTapped(object? sender, TappedEventArgs e) => ComposeRequested?.Invoke(this, e);
     private void OnTopTapped(object? sender, TappedEventArgs e) => TopRequested?.Invoke();
     private void OnConversationsTapped(object? sender, TappedEventArgs e) { ShowContacts(false); TopRequested?.Invoke(); }
     private void OnContactsTapped(object? sender, TappedEventArgs e) { ShowContacts(true); ContactsRequested?.Invoke(); }

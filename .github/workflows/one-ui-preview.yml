@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: one-ui-preview-${{ github.ref }}
@@ -44,11 +44,12 @@ jobs:
               path = Path('src/Gheychi.App/Resources') / folder / 'strings.xml'
               import re
               path.write_text(re.sub(r'(<string name="app_name">).*?(</string>)', rf'\g<1>{label}\g<2>', path.read_text()))
+          project = Path('src/Gheychi.App/Gheychi.App.csproj')
+          project.write_text(project.read_text().replace('</Project>', '<PropertyGroup><RuntimeIdentifiers>android-arm;android-arm64;android-x64</RuntimeIdentifiers></PropertyGroup></Project>'))
           PY
       - name: Build universal preview APK
         run: >-
           dotnet build src/Gheychi.App/Gheychi.App.csproj -c Debug
-          -p:RuntimeIdentifiers=android-arm%3Bandroid-arm64%3Bandroid-x64
           -p:ApplicationId=com.evergreen.gheychiapp.preview
           -p:ApplicationDisplayVersion=1.0-oneui-preview.${{ github.run_number }}
           -p:ApplicationVersion=${{ github.run_number }}
@@ -65,9 +66,53 @@ jobs:
           name: Gheychi-OneUI-preview
           path: src/Gheychi.App/bin/Debug/net11.0-android/*-Signed.apk
           if-no-files-found: error
+      - name: Preserve standalone APK
+        run: |
+          mkdir -p /tmp/preview-apk
+          cp src/Gheychi.App/bin/Debug/net11.0-android/*-Signed.apk /tmp/preview-apk/Gheychi-OneUI-preview.apk
       - name: Compile Play variant
         run: >-
           dotnet build src/Gheychi.App/Gheychi.App.csproj -c Debug
           -p:ApplicationId=ir.whdyr.gheychiapp.preview
           -p:GheychiSelfUpdate=false -p:GheychiGooglePlayBuild=true
           -p:AndroidSdkDirectory="$ANDROID_HOME"
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Exercise the inbox on Android 15
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          script: python3 .github/preview-smoke.py
+      - name: Upload UI evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: OneUI-ui-smoke
+          path: preview-smoke/
+          if-no-files-found: warn
+      - name: Publish fork prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="one-ui-preview-${{ github.run_number }}"
+          cat > /tmp/preview-notes.md <<'NOTES'
+          Optional One UI inspired appearance, Samsung style launcher icon, notification Call action, and configurable notification icons / screen wake.
+
+          Install the attached universal APK. It installs alongside the regular app as **Gheychi Preview / قیچی آزمایشی**. Set it as the default SMS app when testing incoming messages.
+
+          Enable the new appearance in **Settings → Appearance → Interface style → One UI**. The original appearance remains the default. Notification icon and wake-screen settings are under **Settings → Notifications**.
+
+          This is a debug-signed test build, with in-app APK updates disabled. Screen wake respects Do Not Disturb and quiet channels; Android 15+ and some manufacturers may require their own notification wake-screen setting. Fresh OTP notifications retain Copy code instead of Call because Android displays at most three actions.
+
+          Validation: Core and Infrastructure tests, both GitHub and Play build variants, and Android 15 emulator smoke screenshots attached to the workflow run.
+          NOTES
+          gh release create "$tag" /tmp/preview-apk/Gheychi-OneUI-preview.apk \
+            --repo "${{ github.repository }}" --target "${{ github.sha }}" \
+            --title "One UI preview ${{ github.run_number }}" --prerelease --notes-file /tmp/preview-notes.md

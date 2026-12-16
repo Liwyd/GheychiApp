@@ -158,6 +158,41 @@ for language, theme, style in [('en', 2, True), ('fa', 2, True), ('en', 1, True)
         shell('input', 'keyevent', 'KEYCODE_BACK')
         time.sleep(2)
 
+# Verify the OS palette, rather than a hard-coded tint, reaches the selected category.
+preferences('gheychi_restart_settings', [
+    ('string', 'app_language_v1', 'en'), ('int', 'app_theme_v1', 2),
+    ('boolean', 'one_ui_style_v1', True), ('string', 'app_accent_v1', 'system'),
+])
+palette_samples = []
+for label, seed in [('teal', '008577'), ('purple', '7F4ACB')]:
+    shell('am', 'force-stop', package)
+    shell('settings', 'put', 'secure', 'theme_customization_overlay_packages', json.dumps({
+        'android.theme.customization.system_palette': seed,
+        'android.theme.customization.theme_style': 'TONAL_SPOT',
+        'android.theme.customization.color_source': 'preset',
+    }))
+    time.sleep(8)
+    resource = shell('cmd', 'overlay', 'lookup', 'android', 'android:color/system_accent1_800')
+    (out / f'system-palette-{label}.txt').write_text(resource)
+    match = re.search(r'(?:#|0x)([0-9a-fA-F]{8}|[0-9a-fA-F]{6})', resource)
+    assert match, f'Cannot resolve system palette: {resource}'
+    rgb = int(match.group(1), 16) & 0xFFFFFF
+    expected = ((rgb >> 16) & 255, (rgb >> 8) & 255, rgb & 255)
+    shell('am', 'start', '-W', '-n', activity)
+    deadline = time.monotonic() + 45
+    while True:
+        shot = adb('exec-out', 'screencap', '-p')
+        actual = Image.open(io.BytesIO(shot)).convert('RGB').getpixel((60, 755))
+        if max(abs(a-b) for a,b in zip(actual, expected)) <= 2:
+            break
+        if time.monotonic() >= deadline:
+            screenshot('system-palette-' + label + '-mismatch')
+            raise AssertionError(f'System palette not applied: {label}, expected {expected}, got {actual}')
+        time.sleep(2)
+    palette_samples.append(expected)
+    (out / f'system-palette-{label}.png').write_bytes(shot)
+assert palette_samples[0] != palette_samples[1], 'OS palette did not change between the two seeds'
+
 shell('input', 'keyevent', 'KEYCODE_HOME')
 adb('emu', 'sms', 'send', '+15551234567', 'Meet at the cafe tomorrow afternoon.')
 time.sleep(5)

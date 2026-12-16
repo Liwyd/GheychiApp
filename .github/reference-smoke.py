@@ -55,6 +55,9 @@ shell('cmd', 'role', 'add-role-holder', 'android.app.role.SMS', package)
 shell('wm', 'size', '1080x2340')
 shell('wm', 'density', '480')
 time.sleep(3)
+# Density changes restart Pixel Launcher; stop that unrelated process before foreground checks.
+shell('am', 'force-stop', 'com.google.android.apps.nexuslauncher')
+shell('am', 'force-stop', 'com.android.launcher3')
 
 # Synthetic contact fixtures exercise neutral unknown avatars and pastel saved contacts.
 for name, number in [('Sara', '+15550000001'), ('Ali Test', '+15550000003'), ('Mina', '+15550000005')]:

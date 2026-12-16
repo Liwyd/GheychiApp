@@ -8,12 +8,15 @@ namespace Gheychi.App.Theming;
 public static class MessageAppearance
 {
     public static bool Original => !OneUi;
+    // Reuse the existing Android 12+ system palette and its contrast-safe light/dark roles.
+    // Explicit presets and devices without that palette retain the reference colors.
+    private static bool UseSystemPalette => OneUi && ThemeState.Accent.Id == AccentScheme.SystemId;
     public static IBrush ComposerFill => OneUi ? Palette.Pick("#F0F0F0", "#252525") : Surface;
     public static FontFamily Font { get; } = new("One UI Sans, SamsungOne, SamsungOneUI, sans-serif");
-    public static IBrush ChromeText => Palette.Pick("#3B4954", "#BCC8D0");
+    public static IBrush ChromeText => UseSystemPalette ? Palette.Accent(AccentRole.Text) : Palette.Pick("#3B4954", "#BCC8D0");
     public static IBrush ChromeFill => Palette.Pick("#F9F9F9", "#252525");
-    public static IBrush BottomSelection => Palette.Pick("#DDDDDD", "#3D3D3D");
-    public static IBrush ChromeSelection => Palette.Pick("#D9DDE0", "#3C4347");
+    public static IBrush BottomSelection => UseSystemPalette ? Palette.Accent(AccentRole.Soft) : Palette.Pick("#DDDDDD", "#3D3D3D");
+    public static IBrush ChromeSelection => UseSystemPalette ? Palette.Accent(AccentRole.Soft) : Palette.Pick("#D9DDE0", "#3C4347");
     public static IBrush Unread => Palette.Brush("#F36C16");
     public static Thickness InboxContentMargin => OneUi ? new(0, 240, 0, 80) : new(0, 10, 0, 0);
     public static double InboxHeroHeight => OneUi ? 240 : 0;
@@ -22,9 +25,9 @@ public static class MessageAppearance
     public static double ChatMetaSize => OneUi ? 10.5 : TextScale.Meta;
     public static IBrush ChatCanvas => OneUi ? Palette.Pick("#FCFCFC", "#171717") : Canvas;
     public static IBrush IncomingBubble => OneUi ? Palette.Pick("#DFE4EA", "#273033") : Palette.Pick("#FFFFFF", "#1C1F24");
-    public static IBrush OutgoingBubble => OneUi ? Palette.Brush("#687D80") : Palette.Accent(AccentRole.Bubble);
+    public static IBrush OutgoingBubble => UseSystemPalette ? Palette.Accent(AccentRole.Bubble) : OneUi ? Palette.Brush("#687D80") : Palette.Accent(AccentRole.Bubble);
     public static IBrush IncomingText => OneUi ? Palette.Pick("#000000", "#FFFFFF") : Palette.Pick("#1B1E24", "#E8EAED");
-    public static IBrush OutgoingText => OneUi ? Palette.Brush("#FFFFFF") : Palette.Accent(AccentRole.OnBubble);
+    public static IBrush OutgoingText => UseSystemPalette ? Palette.Accent(AccentRole.OnBubble) : OneUi ? Palette.Brush("#FFFFFF") : Palette.Accent(AccentRole.OnBubble);
     public static CornerRadius BubbleRadius => new(OneUi ? 14 : 16);
     public static bool OneUi { get; } = AppPreferences.UseOneUi;
     public static double HeaderHeight => OneUi ? 80 : 62;

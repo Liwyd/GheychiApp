@@ -59,7 +59,10 @@ time.sleep(3)
 # Synthetic contact fixtures exercise neutral unknown avatars and pastel saved contacts.
 for name, number in [('Sara', '+15550000001'), ('Ali Test', '+15550000003'), ('Mina', '+15550000005')]:
     result = shell('content', 'insert', '--uri', 'content://com.android.contacts/raw_contacts', '--bind', 'aggregation_mode:i:0')
-    raw_id = re.search(r'/([0-9]+)', result.split('content://')[-1]).group(1)
+    rows = shell('content', 'query', '--uri', 'content://com.android.contacts/raw_contacts', '--projection', '_id', '--sort', '_id DESC')
+    match = re.search(r'_id=(\d+)', rows)
+    assert match, f'Contact fixture insert/query failed: {result} / {rows}'
+    raw_id = match.group(1)
     shell('content', 'insert', '--uri', 'content://com.android.contacts/data', '--bind', f'raw_contact_id:i:{raw_id}', '--bind', 'mimetype:s:vnd.android.cursor.item/name', '--bind', f'data1:s:{name}')
     shell('content', 'insert', '--uri', 'content://com.android.contacts/data', '--bind', f'raw_contact_id:i:{raw_id}', '--bind', 'mimetype:s:vnd.android.cursor.item/phone_v2', '--bind', f'data1:s:{number}', '--bind', 'data2:i:2')
 
@@ -72,14 +75,23 @@ messages = [
     ('+15550000005', 'Hello سارا — see you tomorrow 😊', 1),
     ('+15550000006', 'یک پیام طولانی برای بررسی فاصله‌ها و شکستن خطوط در فهرست گفتگوها، همراه English و 12345.', 1),
 ]
+for extra in range(7, 18):
+    messages.append((f'+155500000{extra:02}', 'A short synthetic message for scroll verification.' if extra % 2 else 'یک پیام آزمایشی کوتاه برای بررسی فهرست.', 1))
 for index, (address, body, read) in enumerate(messages):
     shell('content', 'insert', '--uri', 'content://sms/inbox',
           '--bind', f'address:s:{address}', '--bind', f'body:s:{body}',
           '--bind', f'read:i:{read}', '--bind', f'date:l:{int(time.time() * 1000) + index * 1000}')
 
+# Both incoming and outgoing bubbles are exercised, without sending any real message.
+for uri,body,offset in [
+    ('sent','سلام. برای جلسهٔ فردا چند نکته دارم. Please confirm the time. اگر برنامه تغییر کرد به من اطلاع بده.', 86400000),
+    ('inbox','سلام، حتماً. فردا از ۷ تا ۹٫۳۰ در دسترسم.', 82800000),
+    ('sent','ممنونم. ساعت ۶ خبر می‌دهم. See you tomorrow!', 79200000),
+]:
+    shell('content','insert','--uri','content://sms/'+uri,'--bind','address:s:+15550000001','--bind','body:s:'+body,'--bind','read:i:1','--bind','date:l:'+str(int(time.time()*1000)-offset))
 rows = shell('content', 'query', '--uri', 'content://sms', '--projection', 'thread_id:address')
 (out / 'seeded-messages.txt').write_text(rows)
-pinned = re.findall(r'thread_id=(\d+), address=(?:TejaratBank|\+15550000001)(?:\s|$)', rows)
+pinned = list(dict.fromkeys(re.findall(r'thread_id=(\d+), address=(?:TejaratBank|\+15550000001)(?:\s|$)', rows)))
 assert len(pinned) == 2, rows
 preferences(f'{package}.microsoft.maui.essentials.preferences', [
     ('string', 'pinned_threads_v1', ','.join(pinned)),

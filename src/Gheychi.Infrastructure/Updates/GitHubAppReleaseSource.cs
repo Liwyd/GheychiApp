@@ -19,12 +19,14 @@ public sealed class GitHubAppReleaseSource : IAppReleaseSource
 
     private readonly HttpClient _http;
     private readonly string? _abi;
+    private readonly string _repository;
 
     /// <param name="abi">The device's ABI, to download the APK built for it alone; null for the universal one.</param>
-    public GitHubAppReleaseSource(HttpClient http, string? abi = null)
+    public GitHubAppReleaseSource(HttpClient http, string? abi = null, string repository = Repository)
     {
         _http = http;
         _abi = abi;
+        _repository = repository;
     }
 
     /// <summary>The first of the device's ABIs, most preferred first, that a single-ABI APK is released for.</summary>
@@ -32,17 +34,17 @@ public sealed class GitHubAppReleaseSource : IAppReleaseSource
 
     public async Task<IReadOnlyList<AppRelease>> GetReleasesAsync(CancellationToken cancellationToken = default)
     {
-        using var response = await _http.GetAsync(FeedUrl, cancellationToken);
+        using var response = await _http.GetAsync($"https://github.com/{_repository}/releases.atom", cancellationToken);
         response.EnsureSuccessStatusCode();
         await using var feed = await response.Content.ReadAsStreamAsync(cancellationToken);
-        return Parse(await XDocument.LoadAsync(feed, LoadOptions.None, cancellationToken));
+        return Parse(await XDocument.LoadAsync(feed, LoadOptions.None, cancellationToken), _repository);
     }
 
     public async Task<AppRelease?> FindApkAsync(AppRelease release, CancellationToken cancellationToken = default)
     {
         // The single-ABI APK is about a third of the universal one. Releases from before single-ABI APKs have only
         // the universal one.
-        string?[] candidates = _abi is null ? [release.DownloadUrl] : [ApkUrl(release.Tag, _abi), release.DownloadUrl];
+        string?[] candidates = _abi is null ? [release.DownloadUrl] : [ApkUrl(release.Tag, _abi, _repository), release.DownloadUrl];
         foreach (var url in candidates.Distinct())
         {
             if (url is not null && await LengthAsync(url, cancellationToken) is { } length)
@@ -67,7 +69,7 @@ public sealed class GitHubAppReleaseSource : IAppReleaseSource
     }
 
     // The feed holds only the newest releases (10), which is all a check needs.
-    public static IReadOnlyList<AppRelease> Parse(XDocument feed)
+    public static IReadOnlyList<AppRelease> Parse(XDocument feed, string repository = Repository)
     {
         var releases = new List<AppRelease>();
         foreach (var entry in feed.Root?.Elements(Atom + "entry") ?? [])
@@ -83,8 +85,14 @@ public sealed class GitHubAppReleaseSource : IAppReleaseSource
                 continue;
 
             var tag = Uri.UnescapeDataString(segments[^1]);
+            if (repository != Repository)
+            {
+                if (!tag.StartsWith("fork-v", StringComparison.Ordinal))
+                    continue;
+                tag = tag["fork-".Length..];
+            }
             if (AppVersion.Parse(tag) is not null)
-                releases.Add(new AppRelease(tag, uri.AbsoluteUri, ApkUrl(tag)));
+                releases.Add(new AppRelease(tag, uri.AbsoluteUri, ApkUrl(tag, repository: repository)));
         }
 
         return releases;
@@ -95,10 +103,11 @@ public sealed class GitHubAppReleaseSource : IAppReleaseSource
     /// or "Gheychi-{version}-{abi}.apk", the version being the tag without a leading "v".
     /// A direct link, so the browser downloads it instead of showing the release page.
     /// </summary>
-    public static string ApkUrl(string tag, string? abi = null)
+    public static string ApkUrl(string tag, string? abi = null, string repository = Repository)
     {
         var version = tag.StartsWith('v') ? tag[1..] : tag;
         var name = abi is null ? $"Gheychi-{version}.apk" : $"Gheychi-{version}-{abi}.apk";
-        return $"https://github.com/{Repository}/releases/download/{Uri.EscapeDataString(tag)}/{Uri.EscapeDataString(name)}";
+        var releaseTag = repository == Repository ? tag : $"fork-{tag}";
+        return $"https://github.com/{repository}/releases/download/{Uri.EscapeDataString(releaseTag)}/{Uri.EscapeDataString(name)}";
     }
 }

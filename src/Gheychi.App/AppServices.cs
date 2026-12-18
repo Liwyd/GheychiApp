@@ -42,7 +42,11 @@ internal static class AppServices
         // nothing without them.
         services.Singleton<IAppReleaseSource>(() => new GitHubAppReleaseSource(
             new HttpClient { Timeout = TimeSpan.FromSeconds(30) },
-            GitHubAppReleaseSource.ChooseAbi(global::Android.OS.Build.SupportedAbis ?? [])));
+            GitHubAppReleaseSource.ChooseAbi(global::Android.OS.Build.SupportedAbis ?? [])
+#if GHEYCHI_FORK_RELEASE
+            , "Liwyd/GheychiApp"
+#endif
+            ));
         services.Singleton<IAppUpdateState>(() => new Services.PreferencesAppUpdateState());
         services.Singleton(() => new AppUpdates(
             services.Get<IAppReleaseSource>(),

@@ -54,6 +54,23 @@ public sealed class GitHubAppReleaseSourceTests
         Assert.Equal(Arm64Apk, GitHubAppReleaseSource.ApkUrl("v1.2.0", "arm64-v8a"));
     }
 
+    [Fact]
+    public void ForkFeed_UsesOnlyForkTagsAndForkDownloads()
+    {
+        var feed = XDocument.Parse("""
+            <feed xmlns="http://www.w3.org/2005/Atom">
+              <entry><link rel="alternate" href="https://github.com/Liwyd/GheychiApp/releases/tag/fork-v1.2.3" /></entry>
+              <entry><link rel="alternate" href="https://github.com/Liwyd/GheychiApp/releases/tag/v9.0.0" /></entry>
+              <entry><link rel="alternate" href="https://github.com/Liwyd/GheychiApp/releases/tag/samsung-reference-20" /></entry>
+            </feed>
+            """);
+        var release = Assert.Single(GitHubAppReleaseSource.Parse(feed, "Liwyd/GheychiApp"));
+        Assert.Equal("v1.2.3", release.Tag);
+        Assert.Equal("https://github.com/Liwyd/GheychiApp/releases/download/fork-v1.2.3/Gheychi-1.2.3.apk", release.DownloadUrl);
+        Assert.Equal("https://github.com/Liwyd/GheychiApp/releases/download/fork-v1.2.3/Gheychi-1.2.3-arm64-v8a.apk",
+            GitHubAppReleaseSource.ApkUrl(release.Tag, "arm64-v8a", "Liwyd/GheychiApp"));
+    }
+
     [Theory]
     [InlineData(new[] { "arm64-v8a", "armeabi-v7a", "armeabi" }, "arm64-v8a")]
     [InlineData(new[] { "armeabi-v7a", "armeabi" }, "armeabi-v7a")]

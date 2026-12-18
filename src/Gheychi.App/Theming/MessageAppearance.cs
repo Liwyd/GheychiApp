@@ -20,8 +20,8 @@ public static class MessageAppearance
     public static IBrush Unread => Palette.Brush("#F36C16");
     public static Thickness InboxContentMargin => OneUi ? new(0, 240, 0, 80) : new(0, 10, 0, 0);
     public static double InboxHeroHeight => OneUi ? 240 : 0;
-    public static double ChatBodySize => OneUi ? Math.Round(14 * TextScale.Current / TextScale.Steps[TextScale.DefaultStep] * 2) / 2 : TextScale.Body;
-    public static double ChatLineHeight => ChatBodySize * 23 / 14;
+    public static double ChatBodySize => OneUi ? Math.Round(16 * TextScale.Current / TextScale.Steps[TextScale.DefaultStep] * 2) / 2 : TextScale.Body;
+    public static double ChatLineHeight => ChatBodySize * 23 / 16;
     public static double ChatMetaSize => OneUi ? 10.5 : TextScale.Meta;
     public static IBrush ChatCanvas => OneUi ? Palette.Pick("#FCFCFC", "#171717") : Canvas;
     public static IBrush IncomingBubble => OneUi ? Palette.Pick("#DFE4EA", "#273033") : Palette.Pick("#FFFFFF", "#1C1F24");

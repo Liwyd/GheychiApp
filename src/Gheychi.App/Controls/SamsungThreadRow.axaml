@@ -6,11 +6,11 @@
              x:Class="Gheychi.App.Controls.SamsungThreadRow" x:DataType="vm:ThreadItem">
     <Border Margin="{Binding SectionMargin}" CornerRadius="{Binding SectionRadius}" Background="{Binding SectionFill}" ClipToBounds="True">
         <Grid Background="{Binding RowBackgroundColor}" Height="{x:Static theme:MessageAppearance.RowHeight}">
-            <Grid Margin="18,0,16,0" ColumnDefinitions="34,*" ColumnSpacing="14">
-                <Border Width="34" Height="34" CornerRadius="17" VerticalAlignment="Center"
+            <Grid Margin="18,0,16,0" ColumnDefinitions="38,*" ColumnSpacing="14">
+                <Border Width="38" Height="38" CornerRadius="19" VerticalAlignment="Center"
                         Background="{Binding AvatarBgColor}" ui:AvatarPhoto.Address="{Binding PhotoAddress}" ui:AvatarPhoto.Hidden="{Binding IsSelected}">
                     <Panel>
-                        <ui:Icon IsVisible="{Binding SamsungShowPerson}" Data="{StaticResource Icon.Person}" Width="18" Height="18"
+                        <ui:Icon IsVisible="{Binding SamsungShowPerson}" Data="{StaticResource Icon.Person}" Width="21" Height="21"
                                  Foreground="{Binding AvatarTextColor}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                         <ui:AvatarText IsVisible="{Binding SamsungShowInitials}" Text="{Binding SamsungInitials}" FontFamily="{x:Static theme:MessageAppearance.Font}"
                                        FontSize="16" Foreground="White" />
@@ -21,12 +21,12 @@
                 <Grid Grid.Column="1" RowDefinitions="Auto,Auto" VerticalAlignment="Center">
                     <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
                         <TextBlock Text="{Binding Name}" ui:TextDirection.KeepSide="True" FontFamily="{x:Static theme:MessageAppearance.Font}" FontWeight="Bold"
-                                   FontSize="14" LineHeight="18" Foreground="{x:Static theme:MessageAppearance.Name}" MaxLines="1" TextTrimming="CharacterEllipsis" />
-                        <TextBlock Grid.Column="1" Text="{Binding Time}" FontFamily="{x:Static theme:MessageAppearance.Font}" FontSize="12" FontWeight="SemiBold"
+                                   FontSize="16" LineHeight="21" Foreground="{x:Static theme:MessageAppearance.Name}" MaxLines="1" TextTrimming="CharacterEllipsis" />
+                        <TextBlock Grid.Column="1" Text="{Binding Time}" FontFamily="{x:Static theme:MessageAppearance.Font}" FontSize="13" FontWeight="SemiBold"
                                    Foreground="{Binding TimeColor}" VerticalAlignment="Center" />
                     </Grid>
                     <TextBlock Grid.Row="1" Text="{Binding Preview}" ui:TextDirection.KeepSide="True" FontFamily="{x:Static theme:MessageAppearance.Font}"
-                               FontSize="12" FontWeight="Medium" LineHeight="19" MaxLines="2" TextWrapping="Wrap" TextTrimming="CharacterEllipsis"
+                               FontSize="13.5" FontWeight="SemiBold" LineHeight="21" MaxLines="2" TextWrapping="Wrap" TextTrimming="CharacterEllipsis"
                                Margin="{Binding SamsungPreviewMargin}" Foreground="{x:Static theme:MessageAppearance.Secondary}" />
                     <StackPanel Grid.Row="1" IsVisible="{Binding ShowBadgeRow}" Orientation="Horizontal" Spacing="4" HorizontalAlignment="Right" VerticalAlignment="Bottom">
                         <ui:Icon IsVisible="{Binding IsMuted}" Data="{StaticResource Icon.NotificationsOff}" Width="12" Height="12" Foreground="{Binding TimeColor}" />
@@ -37,7 +37,7 @@
                     </StackPanel>
                 </Grid>
             </Grid>
-            <Border IsVisible="{Binding ShowSeparator}" Height="1" Margin="66,0,16,0" VerticalAlignment="Bottom" Background="{x:Static theme:MessageAppearance.Separator}" IsHitTestVisible="False" />
+            <Border IsVisible="{Binding ShowSeparator}" Height="1" Margin="70,0,16,0" VerticalAlignment="Bottom" Background="{x:Static theme:MessageAppearance.Separator}" IsHitTestVisible="False" />
         </Grid>
     </Border>
 </UserControl>

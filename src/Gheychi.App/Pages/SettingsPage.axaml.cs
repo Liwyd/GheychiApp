@@ -48,9 +48,6 @@ public partial class SettingsPage : UserControl
     public SettingsPage()
     {
         InitializeComponent();
-        if (Gheychi.App.Theming.MessageAppearance.OneUi)
-            InitializeSamsungSettings();
-
         var services = IPlatformApplication.Current?.Services;
         _sms = services?.GetService<ISmsService>();
         _spamSettings = services?.GetService<ISpamSettings>();
@@ -75,6 +72,8 @@ public partial class SettingsPage : UserControl
         ShowAboutHint();
         TileModelValue.Text = loc["Settings_ModelNone"];
         TileCaughtValue.Text = string.Format(loc["Settings_TileCaughtValue"], SettingsUi.Number(0));
+        if (Gheychi.App.Theming.MessageAppearance.OneUi)
+            InitializeSamsungSettings();
     }
 
     /// <summary>Opens the spam settings on top of whatever is open, for the Spam tab's settings button (the legacy <c>//settings?section=spam</c>).</summary>

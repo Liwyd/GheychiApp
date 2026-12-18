@@ -14,7 +14,21 @@ public partial class ChatView
     public double ZoomBodySize
     {
         get => _zoomBodySize;
-        private set => SetAndRaise(ZoomBodySizeProperty, ref _zoomBodySize, value);
+        private set
+        {
+            SetAndRaise(ZoomBodySizeProperty, ref _zoomBodySize, value);
+            ZoomLineHeight = value * 23 / 16;
+        }
+    }
+
+    public static readonly DirectProperty<ChatView, double> ZoomLineHeightProperty =
+        AvaloniaProperty.RegisterDirect<ChatView, double>(nameof(ZoomLineHeight), view => view.ZoomLineHeight);
+
+    private double _zoomLineHeight = MessageAppearance.ChatLineHeight;
+    public double ZoomLineHeight
+    {
+        get => _zoomLineHeight;
+        private set => SetAndRaise(ZoomLineHeightProperty, ref _zoomLineHeight, value);
     }
 
     private readonly Dictionary<IPointer, Point> _zoomTouches = new();

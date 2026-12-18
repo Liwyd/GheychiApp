@@ -38,13 +38,13 @@ public partial class MessagesPage : UserControl, IPageSwipeClient
     private bool _animating;
     // Incoming Android requests may arrive while a slide or a database lookup is in flight.
     // Only the latest request may continue to navigate after an await.
-    private long _navigationRequest;
+    private readonly Gheychi.Core.Navigation.LatestNavigationRequest _navigationRequest = new();
 
     private async Task<bool> WaitForNavigationAsync(long request)
     {
-        while (_animating && request == _navigationRequest)
+        while (_animating && _navigationRequest.IsCurrent(request))
             await Task.Delay(16);
-        return request == _navigationRequest;
+        return _navigationRequest.IsCurrent(request);
     }
     private long _lastScrollTime;
     private bool _timerRunning;
@@ -656,7 +656,7 @@ public partial class MessagesPage : UserControl, IPageSwipeClient
         if (request is null)
             return;
 
-        var navigation = ++_navigationRequest;
+        var navigation = _navigationRequest.Begin();
         try
         {
             if (!await WaitForNavigationAsync(navigation))
@@ -670,7 +670,7 @@ public partial class MessagesPage : UserControl, IPageSwipeClient
                     return;
 
                 await CloseChatAsync();
-                if (navigation != _navigationRequest) return;
+                if (!_navigationRequest.IsCurrent(navigation)) return;
             }
 
             if (!IsSearchClosed)
@@ -689,7 +689,7 @@ public partial class MessagesPage : UserControl, IPageSwipeClient
                 unread = 0;
             }
 
-            if (navigation != _navigationRequest) return;
+            if (!_navigationRequest.IsCurrent(navigation)) return;
             var thread = FindThread(request.ThreadId)
                          ?? ThreadItem.ForConversation(request.ThreadId, request.SubId, request.Name, request.Address);
             thread.Count = unread;
@@ -741,18 +741,18 @@ public partial class MessagesPage : UserControl, IPageSwipeClient
             return;
         }
 
-        var navigation = ++_navigationRequest;
+        var navigation = _navigationRequest.Begin();
         try
         {
             if (!await WaitForNavigationAsync(navigation))
                 return;
             await DismissForExternalAsync(navigation);
-            if (navigation != _navigationRequest) return;
+            if (!_navigationRequest.IsCurrent(navigation)) return;
 
             if (request.HasAddress)
             {
                 var sim = await ResolveExternalSimAsync(request);
-                if (navigation == _navigationRequest)
+                if (_navigationRequest.IsCurrent(navigation))
                     await OpenConversationAsync(request.Address!, request.Text, sim, navigation);
             }
             else if (!string.IsNullOrEmpty(request.Text))
@@ -779,7 +779,7 @@ public partial class MessagesPage : UserControl, IPageSwipeClient
             ParkProfileOverlay();
         if (!IsChatClosed)
             await CloseChatAsync();
-        if (navigation != _navigationRequest) return;
+        if (!_navigationRequest.IsCurrent(navigation)) return;
         if (!IsSearchClosed)
             ParkSearchOverlay();
         if (!IsComposeClosed)
@@ -789,7 +789,7 @@ public partial class MessagesPage : UserControl, IPageSwipeClient
         if (_archiveOpen)
             await CloseArchiveAsync();
 
-        if (navigation == _navigationRequest) UncoverInbox();
+        if (_navigationRequest.IsCurrent(navigation)) UncoverInbox();
     }
 
     private static async Task<SimCardInfo?> ResolveExternalSimAsync(ExternalSendRequest request)
@@ -835,14 +835,11 @@ public partial class MessagesPage : UserControl, IPageSwipeClient
     /// <summary>Opens the conversation with a number, with the text, if there is one, ready to send.</summary>
     private async Task OpenConversationAsync(string number, string? text, SimCardInfo? sim = null, long? navigation = null)
     {
-        // The names of the conversations come from the inbox; on a cold start it is not read yet.
-        if (Vm is { } vm)
-            await vm.EnsureCachedInboxAsync();
-
-        if (navigation.HasValue && navigation != _navigationRequest) return;
+        // Resolve the requested thread immediately. The inbox can load independently on a cold start.
+        if (navigation.HasValue && !_navigationRequest.IsCurrent(navigation.Value)) return;
         var address = PhoneNumberNormalizer.ToSendAddress(number);
         var threadId = SmsService is null ? 0 : await SmsService.GetOrCreateThreadIdAsync(address);
-        if (navigation.HasValue && navigation != _navigationRequest) return;
+        if (navigation.HasValue && !_navigationRequest.IsCurrent(navigation.Value)) return;
         if (threadId <= 0)
         {
             await Dialogs.AlertAsync(string.Empty, Localization.LocalizationManager.Instance["Compose_OpenFailed"], "OK");

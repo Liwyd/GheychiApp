@@ -62,7 +62,7 @@
                             <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
                             <ItemsControl.ItemTemplate><DataTemplate x:DataType="vm:FolderPill">
                                 <Border Height="36" MinWidth="44" Padding="12,0" CornerRadius="20" Background="{Binding Fill}" Tapped="OnFolderTapped" Holding="OnFolderHolding">
-                                    <TextBlock Text="{Binding Title}" FontFamily="{x:Static theme:MessageAppearance.Font}" FontSize="13" FontWeight="Bold"
+                                    <TextBlock Text="{Binding Title}" FontFamily="{x:Static theme:MessageAppearance.Font}" FontSize="14" FontWeight="Bold"
                                                Foreground="{Binding TextBrush}" VerticalAlignment="Center" HorizontalAlignment="Center" MaxLines="1" />
                                 </Border>
                             </DataTemplate></ItemsControl.ItemTemplate>
@@ -110,13 +110,13 @@
                                 <TextBlock Text="{Binding UnreadConversationCountText}" FontFamily="{x:Static theme:MessageAppearance.Font}" FontSize="11" FontWeight="Bold" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center" />
                             </Border>
                         </Panel>
-                        <TextBlock Text="{loc:Translate Samsung_Conversations}" FontFamily="{x:Static theme:MessageAppearance.Font}" FontWeight="Bold" FontSize="8.5" Foreground="{x:Static theme:MessageAppearance.ChromeText}" HorizontalAlignment="Center" />
+                        <TextBlock Text="{loc:Translate Samsung_Conversations}" FontFamily="{x:Static theme:MessageAppearance.Font}" FontWeight="Bold" FontSize="10" Foreground="{x:Static theme:MessageAppearance.ChromeText}" HorizontalAlignment="Center" />
                     </StackPanel>
                 </Border>
                 <Border x:Name="ContactsTab" Grid.Column="1" CornerRadius="23" Background="Transparent" Tapped="OnContactsTapped" AutomationProperties.Name="{loc:Translate Samsung_Contacts}">
                     <StackPanel Spacing="2" VerticalAlignment="Center">
                         <Path Classes="chromeIcon" Width="14" Height="17" Data="M16,6A4,4 0 1 1 8,6A4,4 0 1 1 16,6M3,23V20Q3,14 12,14Q21,14 21,20V23Z" />
-                        <TextBlock Text="{loc:Translate Samsung_Contacts}" FontFamily="{x:Static theme:MessageAppearance.Font}" FontWeight="Bold" FontSize="8.5" Foreground="{x:Static theme:MessageAppearance.ChromeText}" HorizontalAlignment="Center" />
+                        <TextBlock Text="{loc:Translate Samsung_Contacts}" FontFamily="{x:Static theme:MessageAppearance.Font}" FontWeight="Bold" FontSize="10" Foreground="{x:Static theme:MessageAppearance.ChromeText}" HorizontalAlignment="Center" />
                     </StackPanel>
                 </Border>
             </Grid>

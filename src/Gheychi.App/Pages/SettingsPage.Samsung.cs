@@ -1,6 +1,7 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
+using Avalonia.Data;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Gheychi.App.Controls.Settings;
@@ -80,6 +81,16 @@ public partial class SettingsPage
             return row;
         }
 
+        void StatusRow(Border status, string label, Action action)
+        {
+            var group = Group(Row(label, action));
+            group.Bind(Visual.IsVisibleProperty, new Binding(nameof(Visual.IsVisible)) { Source = status });
+            SamsungSettings.Children.Add(group);
+        }
+        StatusRow(DefaultChip, loc["Settings_ChipSms"] + " · " + loc["Settings_NotDefault"], () => OnDefaultChipTapped(null, null!));
+        StatusRow(NotificationsChip, loc["Settings_ChipNotifications"] + " · " + loc["Settings_NotificationsOff"], () => OnNotificationsChipTapped(null, null!));
+        StatusRow(ContactsChip, loc["Settings_ChipContacts"] + " · " + loc["Settings_ContactsOff"], () => OnContactsChipTapped(null, null!));
+
         var categories = new ToggleButton { IsChecked = AppPreferences.ShowFolderBar };
         categories.Classes.Add("setting");
         Avalonia.Automation.AutomationProperties.SetName(categories, loc["Samsung_Categories"]);
@@ -100,6 +111,8 @@ public partial class SettingsPage
             ("Settings_Notifications", SettingsScreenKind.Notifications),
             ("Settings_Blocked", SettingsScreenKind.Blocked),
             ("Settings_Spam", SettingsScreenKind.Spam),
+            ("Settings_Trusted", SettingsScreenKind.Trusted),
+            ("Settings_Analytics", SettingsScreenKind.Analytics),
             ("Settings_Sending", SettingsScreenKind.Sending),
             ("Settings_Codes", SettingsScreenKind.Codes)
         })
@@ -114,6 +127,14 @@ public partial class SettingsPage
             Foreground = MessageAppearance.Secondary, Margin = new Thickness(18, 0, 0, 8)
         });
         SamsungSettings.Children.Add(Group(Row(loc["Settings_Privacy"], () => Open(SettingsScreenKind.Privacy))));
-        SamsungSettings.Children.Add(Group(Row(loc["Settings_About"], () => Open(SettingsScreenKind.About))));
+        var about = new List<Control>();
+#if SELF_UPDATE
+        if (_appUpdates is not null)
+            about.Add(Row(loc["Settings_AppUpdate"], () => Open(SettingsScreenKind.About)));
+#endif
+        about.Add(Row(loc["Settings_About"], () => Open(SettingsScreenKind.About)));
+        if (AppBuildFeatures.FeedbackAndSpamReportingEnabled)
+            about.Add(Row(loc["Help_Feedback"], () => OnHelpTapped(null, null!)));
+        SamsungSettings.Children.Add(Group(about.ToArray()));
     }
 }

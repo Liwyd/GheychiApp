@@ -95,4 +95,57 @@ public partial class ChatView
             Toast.Show(LocalizationManager.Instance["Samsung_DictationUnavailable"]);
         }
     }
+
+    private void OnSamsungDetails(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
+    {
+        SamsungHeaderActions.IsVisible = false;
+        ProfileRequested?.Invoke();
+    }
+
+    private void OnSamsungSim(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
+    {
+        if (Vm is { ActiveSims.Count: > 1 } vm) vm.ToggleSim();
+    }
+
+    private async void OnSamsungMute(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
+    {
+        SamsungHeaderActions.IsVisible = false;
+        await ToggleChatMuteAsync();
+    }
+
+    private void OnSamsungPin(object? sender, TappedEventArgs e)
+    {
+        MenuMotion.Close(HeaderMenuOverlay);
+        if (Vm is not { } vm || IPlatformApplication.Current?.Services.GetService<Gheychi.Core.Services.IPinStore>() is not { } pins)
+            return;
+        var id = vm.Thread.ThreadId;
+        if (id <= 0) return;
+        if (pins.GetOrder().Contains(id)) pins.Unpin([id]);
+        else pins.PinToTop([id]);
+        vm.Thread.IsPinned = pins.GetOrder().Contains(id);
+    }
+
+    private void OnSamsungSound(object? sender, TappedEventArgs e)
+    {
+        MenuMotion.Close(HeaderMenuOverlay);
+        if (Vm is not { } vm) return;
+        try
+        {
+            var address = Gheychi.Core.Services.PhoneNumberNormalizer.ToSendAddress(vm.Thread.Phone);
+            Gheychi.App.Platforms.Android.Notifications.NotificationChannels.OpenSettings(Platform.AppContext, address, vm.Thread.Name);
+        }
+        catch (Exception ex) { System.Diagnostics.Debug.WriteLine($"Notification settings unavailable: {ex}"); }
+    }
+
+    private async void OnSamsungCategory(object? sender, TappedEventArgs e)
+    {
+        MenuMotion.Close(HeaderMenuOverlay);
+        if (Vm is { } vm) await FolderDialogs.PickFoldersAsync([vm.Thread.ThreadId]);
+    }
+
+    private async void OnSamsungWallpaper(object? sender, TappedEventArgs e)
+    {
+        MenuMotion.Close(HeaderMenuOverlay);
+        if (Vm is { } vm) await WallpaperPicker.ChooseAsync(vm.Thread.ThreadId);
+    }
 }

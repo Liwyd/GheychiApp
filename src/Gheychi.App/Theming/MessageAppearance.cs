@@ -36,7 +36,7 @@ public static class MessageAppearance
     public static Thickness HeaderMargin => OneUi ? new(24, 16, 16, 16) : new(22, 10, 10, 12);
     public static Thickness AvatarMargin => OneUi ? new(16, 0, 0, 0) : new(15, 0, 0, 0);
     public static Thickness TimeMargin => OneUi ? new(0, 0, 16, 0) : new(0, 0, 17, 0);
-    public static double RowHeight => OneUi ? 72 : 76;
+    public static double RowHeight => OneUi ? 86 : 76;
     public static double NameSize => OneUi ? 14 : 15;
     public static double PreviewSize => OneUi ? 12 : 13.5;
     public static double MetaSize => OneUi ? 12 : 11.5;

@@ -20,6 +20,8 @@ public partial class SamsungInboxChrome : UserControl
     public event Action? ContactsRequested;
     public event Action<FolderPill, bool>? FolderRequested;
     public event Action<ThreadItem>? ContactRequested;
+    public Control MoreButton => _contacts ? ContactMoreAnchor : MoreAnchor;
+    public bool ShowingContacts => _contacts;
     private bool _contacts;
 
     public SamsungInboxChrome()
@@ -50,7 +52,10 @@ public partial class SamsungInboxChrome : UserControl
         ContactsSurface.IsVisible = show;
         ContactsTab.Background = show ? MessageAppearance.BottomSelection : Brushes.Transparent;
         ConversationsTab.Background = show ? Brushes.Transparent : MessageAppearance.BottomSelection;
-        HeroTitle.IsVisible = !show;
+        HeroTitle.IsVisible = true;
+        HeroTitle.Opacity = 1;
+        HeroTitle.RenderTransform = null;
+        ContactCount.IsVisible = ContactsToolbar.IsVisible = show;
         Toolbar.IsVisible = !show;
         ScrollTopButton.IsVisible = false;
     }
@@ -59,6 +64,16 @@ public partial class SamsungInboxChrome : UserControl
     {
         ContactsList.ItemsSource = contacts;
         ContactsStatus.Text = contacts.Count == 0 ? emptyMessage : string.Empty;
+        ContactCount.Text = string.Format(Localization.LocalizationManager.Instance["Samsung_ContactCount"], contacts.Count);
+    }
+
+    private void OnContactsScrollChanged(object? sender, ScrollChangedEventArgs e)
+    {
+        if (!_contacts) return;
+        var offset = ContactsScroll.Offset.Y;
+        HeroTitle.RenderTransform = new TranslateTransform(0, -Math.Min(offset, 160) * .5);
+        HeroTitle.Opacity = ContactCount.Opacity = Math.Clamp(1 - offset / 90, 0, 1);
+        ContactsToolbar.Margin = new Thickness(0, Math.Max(10, 190 - offset), 9, 0);
     }
 
     private void OnContactTapped(object? sender, TappedEventArgs e)

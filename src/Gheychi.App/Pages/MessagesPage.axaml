@@ -189,7 +189,7 @@
                             <ScrollViewer x:Name="ThreadsScroll" VerticalScrollBarVisibility="Hidden" HorizontalScrollBarVisibility="Disabled">
                                 <!-- The gap above the first row scrolls with the rows: as a margin outside the list it was a
                                      flat band under the rounded top that cut the rows off in a straight line. -->
-                                <ItemsPresenter Margin="{x:Static theme:MessageAppearance.InboxContentMargin}" ItemsPanel="{TemplateBinding ItemsPanel}" />
+                                <ItemsPresenter Margin="{Binding InboxContentMargin}" ItemsPanel="{TemplateBinding ItemsPanel}" />
                             </ScrollViewer>
                         </ControlTemplate>
                     </ItemsControl.Template>
@@ -316,7 +316,7 @@
                         Background="{StaticResource PrimaryBrush}"
                         HorizontalAlignment="Right"
                         VerticalAlignment="Bottom"
-                        IsVisible="{Binding IsNotSelectionMode}"
+                        IsVisible="{Binding ShowOriginalCompose}"
                         Tapped="OnComposeTapped"
                         AutomationProperties.Name="{loc:Translate Compose_Title}">
                     <ui:Icon Data="{StaticResource Icon.Compose}" Width="24" Height="24" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center" />

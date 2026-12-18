@@ -2011,6 +2011,37 @@
   <data name="Settings_NotificationIcon" xml:space="preserve"><value>آیکون اعلان</value></data>
   <data name="Settings_WakeScreen" xml:space="preserve"><value>روشن شدن صفحه با پیام جدید</value></data>
   <data name="Settings_WakeScreenHint" xml:space="preserve"><value>صفحهٔ قفل برای پیام جدید کوتاه روشن می‌شود. مزاحم نشوید و کانال‌های بی‌صدا رعایت می‌شوند. اندروید ۱۵ به بعد یا سازندهٔ گوشی ممکن است این قابلیت را محدود کند؛ در صورت نیاز روشن شدن صفحه را در تنظیمات اعلان گوشی فعال کنید.</value></data>
+  <data name="Settings_NotificationIconApp" xml:space="preserve"><value>هماهنگ با آیکون برنامه</value></data>
   <data name="Settings_NotificationIconOriginal" xml:space="preserve"><value>اصلی</value></data>
   <data name="Settings_NotificationIconSamsung" xml:space="preserve"><value>سامسونگ</value></data>
+  <data name="Samsung_AllSims" xml:space="preserve">
+    <value>همه سیم‌کارت‌ها</value>
+  </data>
+  <data name="Samsung_ChooseSims" xml:space="preserve">
+    <value>انتخاب نمایش در زبانه همه</value>
+  </data>
+  <data name="Samsung_MessageSettings" xml:space="preserve">
+    <value>تنظیمات پیام‌ها</value>
+  </data>
+  <data name="Samsung_Categories" xml:space="preserve">
+    <value>دسته‌بندی گفتگوها</value>
+  </data>
+  <data name="Samsung_Privacy" xml:space="preserve">
+    <value>حریم خصوصی</value>
+  </data>
+  <data name="Samsung_ContactCount" xml:space="preserve">
+    <value>{0} مخاطب</value>
+  </data>
+  <data name="Samsung_AddCategory" xml:space="preserve">
+    <value>افزودن دسته‌بندی</value>
+  </data>
+  <data name="Samsung_CategoryName" xml:space="preserve">
+    <value>نام دسته‌بندی</value>
+  </data>
+  <data name="Samsung_ReorderPinned" xml:space="preserve">
+    <value>مرتب‌سازی گفتگوهای سنجاق‌شده</value>
+  </data>
+  <data name="Samsung_NoPinned" xml:space="preserve">
+    <value>گفتگوی سنجاق‌شده‌ای وجود ندارد</value>
+  </data>
 </root>

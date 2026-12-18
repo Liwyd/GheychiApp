@@ -13,7 +13,8 @@
     <!-- The screen behind each row is built when first opened and added over the overview -->
     <Grid x:Name="Root">
         <ScrollViewer x:Name="PageScroll" VerticalScrollBarVisibility="Hidden">
-            <StackPanel Margin="0,6,0,24">
+            <Grid>
+            <StackPanel x:Name="OriginalSettings" Margin="0,6,0,24">
                 <Grid Margin="10,0,16,10" ColumnDefinitions="Auto,*">
                     <Border Width="40"
                             Height="40"
@@ -332,6 +333,8 @@
                                TextAlignment="Center" />
                 </StackPanel>
             </StackPanel>
+            <StackPanel x:Name="SamsungSettings" IsVisible="False" Margin="10,8,10,24" />
+            </Grid>
         </ScrollViewer>
     </Grid>
 </UserControl>

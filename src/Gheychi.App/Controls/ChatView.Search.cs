@@ -75,7 +75,13 @@ public partial class ChatView
         _settingSearchText = false;
     }
 
-    private void OnHeaderTapped(object? sender, TappedEventArgs e) => ProfileRequested?.Invoke();
+    private void OnHeaderTapped(object? sender, TappedEventArgs e)
+    {
+        if (Theming.MessageAppearance.OneUi)
+            SamsungHeaderActions.IsVisible = !SamsungHeaderActions.IsVisible;
+        else
+            ProfileRequested?.Invoke();
+    }
 
     private void OnHeaderCallTapped(object? sender, TappedEventArgs e)
     {
@@ -99,11 +105,14 @@ public partial class ChatView
         var archived = IsArchivedLookup?.Invoke(vm.Thread.ThreadId) == true;
         MenuArchiveIcon.Data = IconCatalog.Find(archived ? "unarchive.png" : "archive.png");
         MenuArchiveLabel.Text = loc[archived ? "Profile_Unarchive" : "Profile_Archive"];
+        SamsungArchiveLabel.Text = MenuArchiveLabel.Text;
+        SamsungPinLabel.Text = loc[vm.Thread.IsPinned ? "Messages_Unpin" : "Messages_Pin"];
 
         var muted = MuteDialogs.IsMuted(_threadSettings, vm.Thread.ThreadId);
         MenuMuteRow.IsVisible = _threadSettings is not null && vm.Thread.ThreadId > 0;
         MenuMuteIcon.Data = Avalonia.Application.Current?.FindResource(muted ? "Icon.Notifications" : "Icon.NotificationsOff") as Avalonia.Media.Geometry;
         MenuMuteLabel.Text = loc[muted ? "Messages_Unmute" : "Messages_Mute"];
+        SamsungMuteLabel.Text = MenuMuteLabel.Text;
 
         var address = PhoneNumberNormalizer.ToSendAddress(vm.Thread.Phone);
         MenuBlockRow.IsVisible = _blocked is not null && !string.IsNullOrWhiteSpace(address);
@@ -124,7 +133,9 @@ public partial class ChatView
             ArchiveRequested?.Invoke(IsArchivedLookup?.Invoke(vm.Thread.ThreadId) != true);
     }
 
-    private async void OnMenuMuteTapped(object? sender, TappedEventArgs e)
+    private async void OnMenuMuteTapped(object? sender, TappedEventArgs e) => await ToggleChatMuteAsync();
+
+    private async Task ToggleChatMuteAsync()
     {
         MenuMotion.Close(HeaderMenuOverlay);
         try

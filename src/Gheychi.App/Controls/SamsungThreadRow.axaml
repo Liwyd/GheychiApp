@@ -5,9 +5,9 @@
              xmlns:ui="clr-namespace:Gheychi.App.Ui"
              x:Class="Gheychi.App.Controls.SamsungThreadRow" x:DataType="vm:ThreadItem">
     <Border Margin="{Binding SectionMargin}" CornerRadius="{Binding SectionRadius}" Background="{Binding SectionFill}" ClipToBounds="True">
-        <Grid Background="{Binding RowBackgroundColor}" MinHeight="64">
-            <Grid Margin="16,12" ColumnDefinitions="30,*" ColumnSpacing="12">
-                <Border Width="30" Height="30" CornerRadius="15" VerticalAlignment="Center"
+        <Grid Background="{Binding RowBackgroundColor}" Height="{x:Static theme:MessageAppearance.RowHeight}">
+            <Grid Margin="18,0,16,0" ColumnDefinitions="34,*" ColumnSpacing="14">
+                <Border Width="34" Height="34" CornerRadius="17" VerticalAlignment="Center"
                         Background="{Binding AvatarBgColor}" ui:AvatarPhoto.Address="{Binding PhotoAddress}" ui:AvatarPhoto.Hidden="{Binding IsSelected}">
                     <Panel>
                         <ui:Icon IsVisible="{Binding SamsungShowPerson}" Data="{StaticResource Icon.Person}" Width="18" Height="18"
@@ -37,7 +37,7 @@
                     </StackPanel>
                 </Grid>
             </Grid>
-            <Border IsVisible="{Binding ShowSeparator}" Height="1" Margin="58,0,16,0" VerticalAlignment="Bottom" Background="{x:Static theme:MessageAppearance.Separator}" IsHitTestVisible="False" />
+            <Border IsVisible="{Binding ShowSeparator}" Height="1" Margin="66,0,16,0" VerticalAlignment="Bottom" Background="{x:Static theme:MessageAppearance.Separator}" IsHitTestVisible="False" />
         </Grid>
     </Border>
 </UserControl>

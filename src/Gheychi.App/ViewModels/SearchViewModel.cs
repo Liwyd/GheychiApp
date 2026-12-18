@@ -682,7 +682,7 @@ public sealed class SearchViewModel : INotifyPropertyChanged
                 Text: text,
                 FilterKind: filterKind,
                 SimSlot: simSlot,
-                IncludeArchivedAndSpam: IsDeepSearchActive
+                IncludeArchivedAndSpam: IsDeepSearchActive || (MessageAppearance.OneUi && filterKind == SearchFilterKind.Starred)
             );
 
             if (filterKind is SearchFilterKind.Links or SearchFilterKind.Places)

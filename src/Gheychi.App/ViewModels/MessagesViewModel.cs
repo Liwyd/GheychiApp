@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using Avalonia;
 using System.Globalization;
 using System.Runtime.CompilerServices;
 using Avalonia.Threading;
@@ -96,6 +97,33 @@ public sealed class MessagesViewModel : INotifyPropertyChanged
     public FolderBar FolderBar { get; } = new();
     public string UnreadConversationCountText { get; private set; } = string.Empty;
     private bool _samsungUnreadOnly;
+    private int? _samsungSimId;
+    public void SetSamsungSim(int? subId) { _samsungSimId = subId; ApplyFolderView(); }
+    public int? SamsungSimId => _samsungSimId;
+    public IReadOnlyList<ThreadItem> SamsungPinnedThreads
+    {
+        get
+        {
+            var byId = _inboxAll.ToDictionary(t => t.ThreadId);
+            return (_pins?.GetOrder() ?? []).Where(byId.ContainsKey).Select(id => byId[id]).ToList();
+        }
+    }
+
+    public void MoveSamsungPinned(long threadId, int direction)
+    {
+        if (_pins is null) return;
+        var visible = SamsungPinnedThreads;
+        var index = visible.ToList().FindIndex(t => t.ThreadId == threadId);
+        var target = index + direction;
+        if (index < 0 || target < 0 || target >= visible.Count) return;
+        var order = _pins.GetOrder().ToList();
+        var from = order.IndexOf(threadId);
+        var to = order.IndexOf(visible[target].ThreadId);
+        if (from < 0 || to < 0) return;
+        (order[from], order[to]) = (order[to], order[from]);
+        _pins.SetOrder(order);
+        ApplyFolderView();
+    }
     public void SetSamsungUnreadOnly(bool unread) { _samsungUnreadOnly = unread; ApplyFolderView(); }
     public string UnreadBadgeText { get; private set; } = string.Empty;
     public bool HasUnreadBadge { get; private set; }
@@ -103,7 +131,7 @@ public sealed class MessagesViewModel : INotifyPropertyChanged
     public string ActiveFolderId => _activeFolderId;
 
     /// <summary>A folder with nothing in it right now: the list shows a hint instead of blank space.</summary>
-    public bool IsFolderEmpty => Threads.Count == 0 && _inboxAll.Count > 0 && (ActiveId != Folder.AllId || _samsungUnreadOnly);
+    public bool IsFolderEmpty => Threads.Count == 0 && _inboxAll.Count > 0 && (ActiveId != Folder.AllId || _samsungUnreadOnly || _samsungSimId.HasValue);
 
     /// <summary>The folder the list shows: with the tabs hidden the inbox is the whole inbox, whatever folder was open.</summary>
     private string ActiveId => AppPreferences.ShowFolderBar ? _activeFolderId : Folder.AllId;
@@ -172,6 +200,8 @@ public sealed class MessagesViewModel : INotifyPropertyChanged
         // Without folders, or with their tabs hidden, the list is what was read, in the order it was read.
         var filtered = folders.Count > 0 && AppPreferences.ShowFolderBar;
         var wanted = filtered ? FolderItems(_activeFolderId, folders, fresh) : _inboxAll;
+        if (ActiveId == Folder.AllId && _samsungSimId is int simId)
+            wanted = wanted.Where(t => t.SubId == simId).ToList();
         ApplyItems(Threads, _samsungUnreadOnly ? wanted.Where(t => t.IsUnread).ToList() : wanted);
         RefreshFolderBar();
         OnPropertyChanged(nameof(IsFolderEmpty));
@@ -271,11 +301,17 @@ public sealed class MessagesViewModel : INotifyPropertyChanged
             if (SetField(ref _isSelectionMode, value))
             {
                 OnPropertyChanged(nameof(IsNotSelectionMode));
+                OnPropertyChanged(nameof(ShowOriginalCompose));
+                OnPropertyChanged(nameof(InboxContentMargin));
             }
         }
     }
 
     public bool IsNotSelectionMode => !IsSelectionMode;
+    public bool ShowOriginalCompose => !Theming.MessageAppearance.OneUi && IsNotSelectionMode;
+    public Thickness InboxContentMargin => Theming.MessageAppearance.OneUi && IsSelectionMode
+        ? new Thickness(0, 0, 0, 80)
+        : Theming.MessageAppearance.InboxContentMargin;
 
     public int SelectedCount => Threads.Count(t => t.IsSelected);
     public string SelectedCountText => SelectedCount.ToString();
@@ -298,6 +334,12 @@ public sealed class MessagesViewModel : INotifyPropertyChanged
     public void EnterSelectionMode(ThreadItem initial)
     {
         initial.IsSelected = true;
+        IsSelectionMode = true;
+        UpdateSelectedCount();
+    }
+
+    public void BeginSelectionMode()
+    {
         IsSelectionMode = true;
         UpdateSelectedCount();
     }

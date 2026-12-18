@@ -2011,6 +2011,37 @@
   <data name="Settings_NotificationIcon" xml:space="preserve"><value>Notification icon</value></data>
   <data name="Settings_WakeScreen" xml:space="preserve"><value>Wake screen for new messages</value></data>
   <data name="Settings_WakeScreenHint" xml:space="preserve"><value>Briefly lights the locked screen for new messages. Respects Do Not Disturb and quiet channels. Android 15 and later or your phone may restrict this; enable wake screen in your phone’s notification settings if needed.</value></data>
+  <data name="Settings_NotificationIconApp" xml:space="preserve"><value>Match app icon</value></data>
   <data name="Settings_NotificationIconOriginal" xml:space="preserve"><value>Original</value></data>
   <data name="Settings_NotificationIconSamsung" xml:space="preserve"><value>Samsung</value></data>
+  <data name="Samsung_AllSims" xml:space="preserve">
+    <value>All SIMs</value>
+  </data>
+  <data name="Samsung_ChooseSims" xml:space="preserve">
+    <value>Choose what to show in the All tab</value>
+  </data>
+  <data name="Samsung_MessageSettings" xml:space="preserve">
+    <value>Messages settings</value>
+  </data>
+  <data name="Samsung_Categories" xml:space="preserve">
+    <value>Conversation categories</value>
+  </data>
+  <data name="Samsung_Privacy" xml:space="preserve">
+    <value>Privacy</value>
+  </data>
+  <data name="Samsung_ContactCount" xml:space="preserve">
+    <value>{0} contacts</value>
+  </data>
+  <data name="Samsung_AddCategory" xml:space="preserve">
+    <value>Add category</value>
+  </data>
+  <data name="Samsung_CategoryName" xml:space="preserve">
+    <value>Category name</value>
+  </data>
+  <data name="Samsung_ReorderPinned" xml:space="preserve">
+    <value>Reorder pinned</value>
+  </data>
+  <data name="Samsung_NoPinned" xml:space="preserve">
+    <value>No pinned conversations</value>
+  </data>
 </root>

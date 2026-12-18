@@ -104,6 +104,7 @@ public partial class ChatView : UserControl
 
         // One handler per gesture for the whole list: a row has no handlers of its own.
         MessagesList.Scrolled += OnMessagesScrolled;
+        InitChatZoom();
         MessagesList.AddHandler(PointerPressedEvent, OnMessagePressed, RoutingStrategies.Tunnel, handledEventsToo: true);
         MessagesList.AddHandler(PointerMovedEvent, OnMessagePointerMoved, RoutingStrategies.Tunnel, handledEventsToo: true);
         MessagesList.AddHandler(PointerCaptureLostEvent, OnMessagePointerCaptureLost, RoutingStrategies.Tunnel, handledEventsToo: true);
@@ -201,6 +202,9 @@ public partial class ChatView : UserControl
     private PreparedChatData? PrepareForTransitionCore(ThreadItem thread)
     {
         _closing = false;
+        SamsungHeaderActions.IsVisible = false;
+        _zoomTouches.Clear();
+        _pinching = false;
         _pressPointer = null;
         _pressMoved = false;
         _pressInBackEdge = false;

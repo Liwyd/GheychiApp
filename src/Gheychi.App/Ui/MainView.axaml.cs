@@ -224,6 +224,12 @@ public partial class MainView : UserControl
 
     public void ShowSettings() => Select(SettingsIndex);
 
+    public void ShowSettingsScreen(Gheychi.App.Controls.Settings.SettingsScreenKind kind)
+    {
+        Select(SettingsIndex);
+        (_pages[SettingsIndex] as SettingsPage)?.OpenScreen(kind);
+    }
+
     private void OnChatLaunchRequested() => MainThread.BeginInvokeOnMainThread(() => Select(MessagesIndex));
 
     private void OnSpamTabRequested() => MainThread.BeginInvokeOnMainThread(() =>

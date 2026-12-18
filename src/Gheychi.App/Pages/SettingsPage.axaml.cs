@@ -48,6 +48,8 @@ public partial class SettingsPage : UserControl
     public SettingsPage()
     {
         InitializeComponent();
+        if (Gheychi.App.Theming.MessageAppearance.OneUi)
+            InitializeSamsungSettings();
 
         var services = IPlatformApplication.Current?.Services;
         _sms = services?.GetService<ISmsService>();
@@ -86,6 +88,12 @@ public partial class SettingsPage : UserControl
     {
         CloseAll();
         Open(SettingsScreenKind.About);
+    }
+
+    public void OpenScreen(SettingsScreenKind kind)
+    {
+        CloseAll();
+        Open(kind);
     }
 
     /// <summary>The tab came into view (legacy OnAppearing).</summary>

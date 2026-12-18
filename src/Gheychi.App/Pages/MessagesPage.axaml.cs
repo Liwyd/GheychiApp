@@ -36,6 +36,16 @@ public partial class MessagesPage : UserControl, IPageSwipeClient
     private const double CommitProgress = 0.22;
 
     private bool _animating;
+    // Incoming Android requests may arrive while a slide or a database lookup is in flight.
+    // Only the latest request may continue to navigate after an await.
+    private long _navigationRequest;
+
+    private async Task<bool> WaitForNavigationAsync(long request)
+    {
+        while (_animating && request == _navigationRequest)
+            await Task.Delay(16);
+        return request == _navigationRequest;
+    }
     private long _lastScrollTime;
     private bool _timerRunning;
     private bool _topRestorePending;
@@ -646,8 +656,11 @@ public partial class MessagesPage : UserControl, IPageSwipeClient
         if (request is null)
             return;
 
+        var navigation = ++_navigationRequest;
         try
         {
+            if (!await WaitForNavigationAsync(navigation))
+                return;
             if (!IsProfileClosed)
                 ParkProfileOverlay();
 
@@ -657,6 +670,7 @@ public partial class MessagesPage : UserControl, IPageSwipeClient
                     return;
 
                 await CloseChatAsync();
+                if (navigation != _navigationRequest) return;
             }
 
             if (!IsSearchClosed)
@@ -675,6 +689,7 @@ public partial class MessagesPage : UserControl, IPageSwipeClient
                 unread = 0;
             }
 
+            if (navigation != _navigationRequest) return;
             var thread = FindThread(request.ThreadId)
                          ?? ThreadItem.ForConversation(request.ThreadId, request.SubId, request.Name, request.Address);
             thread.Count = unread;
@@ -726,14 +741,19 @@ public partial class MessagesPage : UserControl, IPageSwipeClient
             return;
         }
 
+        var navigation = ++_navigationRequest;
         try
         {
-            await DismissForExternalAsync();
+            if (!await WaitForNavigationAsync(navigation))
+                return;
+            await DismissForExternalAsync(navigation);
+            if (navigation != _navigationRequest) return;
 
             if (request.HasAddress)
             {
                 var sim = await ResolveExternalSimAsync(request);
-                await OpenConversationAsync(request.Address!, request.Text, sim);
+                if (navigation == _navigationRequest)
+                    await OpenConversationAsync(request.Address!, request.Text, sim, navigation);
             }
             else if (!string.IsNullOrEmpty(request.Text))
                 await OpenShareAsync(request.Text);
@@ -749,7 +769,7 @@ public partial class MessagesPage : UserControl, IPageSwipeClient
     }
 
     // Whatever is open gives way, so the request is not answered underneath it.
-    private async Task DismissForExternalAsync()
+    private async Task DismissForExternalAsync(long navigation)
     {
         CloseSelectBox();
         if (Vm?.IsSelectionMode == true)
@@ -759,6 +779,7 @@ public partial class MessagesPage : UserControl, IPageSwipeClient
             ParkProfileOverlay();
         if (!IsChatClosed)
             await CloseChatAsync();
+        if (navigation != _navigationRequest) return;
         if (!IsSearchClosed)
             ParkSearchOverlay();
         if (!IsComposeClosed)
@@ -768,7 +789,7 @@ public partial class MessagesPage : UserControl, IPageSwipeClient
         if (_archiveOpen)
             await CloseArchiveAsync();
 
-        UncoverInbox();
+        if (navigation == _navigationRequest) UncoverInbox();
     }
 
     private static async Task<SimCardInfo?> ResolveExternalSimAsync(ExternalSendRequest request)
@@ -812,14 +833,16 @@ public partial class MessagesPage : UserControl, IPageSwipeClient
     }
 
     /// <summary>Opens the conversation with a number, with the text, if there is one, ready to send.</summary>
-    private async Task OpenConversationAsync(string number, string? text, SimCardInfo? sim = null)
+    private async Task OpenConversationAsync(string number, string? text, SimCardInfo? sim = null, long? navigation = null)
     {
         // The names of the conversations come from the inbox; on a cold start it is not read yet.
         if (Vm is { } vm)
             await vm.EnsureCachedInboxAsync();
 
+        if (navigation.HasValue && navigation != _navigationRequest) return;
         var address = PhoneNumberNormalizer.ToSendAddress(number);
         var threadId = SmsService is null ? 0 : await SmsService.GetOrCreateThreadIdAsync(address);
+        if (navigation.HasValue && navigation != _navigationRequest) return;
         if (threadId <= 0)
         {
             await Dialogs.AlertAsync(string.Empty, Localization.LocalizationManager.Instance["Compose_OpenFailed"], "OK");
@@ -836,6 +859,7 @@ public partial class MessagesPage : UserControl, IPageSwipeClient
             thread = CreateNewThreadItem(threadId, new ComposeRecipient(address, name, sim));
         }
 
+        if (navigation.HasValue && !await WaitForNavigationAsync(navigation.Value)) return;
         await OpenThreadWithTextAsync(thread, text, sim);
     }
 
@@ -1320,6 +1344,20 @@ public partial class MessagesPage : UserControl, IPageSwipeClient
             // Last, so the jump to the match is not undone by the chat settling at its bottom.
             if (!string.IsNullOrWhiteSpace(searchText))
                 chat.OpenSearch(searchText, focusMessageId);
+            else if (focusMessageId > 0 && SmsService is { } sms)
+            {
+                try
+                {
+                    var rows = await sms.GetThreadTextRowsAsync(thread.ThreadId);
+                    var row = rows.ToList().FindIndex(r => r.Id == focusMessageId);
+                    if (row >= 0)
+                        await chat.JumpToMessageAsync(row, focusMessageId);
+                }
+                catch (Exception ex)
+                {
+                    System.Diagnostics.Debug.WriteLine($"Jump to message failed: {ex}");
+                }
+            }
 
             if (wasUnread)
             {
@@ -1576,7 +1614,9 @@ public partial class MessagesPage : UserControl, IPageSwipeClient
         await OpenSearchAsync();
     }
 
-    private async Task OpenSearchAsync()
+    private bool _samsungStarredOpen;
+
+    private async Task OpenSearchAsync(bool starred = false)
     {
         if (_animating)
             return;
@@ -1588,6 +1628,17 @@ public partial class MessagesPage : UserControl, IPageSwipeClient
             EndWarm(SearchOverlay);
             var search = SearchOverlay;
             search.Initialize();
+            _samsungStarredOpen = starred;
+            if (starred && search.Vm is { } searchVm)
+            {
+                search.ResetSearchQueryAndFilter();
+                searchVm.ApplyFilter(new FilterPillItem
+                {
+                    Title = LocalizationManager.Instance["Profile_Starred"],
+                    QueryPrefix = "is:starred",
+                    FilterKind = SearchFilterKind.Starred
+                });
+            }
             var distance = OverlayDistance;
             OverlayAnimator.SetTranslation(search, 0, distance);
             search.IsVisible = true;
@@ -1595,7 +1646,7 @@ public partial class MessagesPage : UserControl, IPageSwipeClient
             await OverlayAnimator.SettleAsync();
             await OverlayAnimator.SlideYAsync(search, distance, 0, OverlayAnimator.OpenDuration, decelerate: true);
             CoverInbox();
-            search.FocusSearchInput();
+            if (!starred) search.FocusSearchInput();
         }
         catch (InvalidOperationException)
         {
@@ -1635,6 +1686,7 @@ public partial class MessagesPage : UserControl, IPageSwipeClient
 
     private void ParkSearchOverlay()
     {
+        _samsungStarredOpen = false;
         Park(SearchOverlay);
         SearchOverlay.Reset();
     }
@@ -1674,7 +1726,7 @@ public partial class MessagesPage : UserControl, IPageSwipeClient
         var matchedText = item.MessageId > 0 && !string.IsNullOrWhiteSpace(item.QueryText);
         try
         {
-            await OpenChatSafely(thread, matchedText ? item.QueryText : null, matchedText ? item.MessageId : 0);
+            await OpenChatSafely(thread, matchedText ? item.QueryText : null, matchedText || _samsungStarredOpen ? item.MessageId : 0);
         }
         catch (Exception ex)
         {
@@ -2059,6 +2111,11 @@ public partial class MessagesPage : UserControl, IPageSwipeClient
 
         if (!IsSearchClosed)
         {
+            if (_samsungStarredOpen)
+            {
+                MainThread.BeginInvokeOnMainThread(async () => await CloseSearchAsync());
+                return true;
+            }
             if (!SearchOverlay.HandleBack())
                 MainThread.BeginInvokeOnMainThread(async () => await CloseSearchAsync());
             return true;

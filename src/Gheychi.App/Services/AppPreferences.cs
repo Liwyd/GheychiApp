@@ -120,7 +120,11 @@ public static class AppPreferences
 
     public static string NotificationIcon
     {
+#if GHEYCHI_FORK_RELEASE
+        get => Preferences.Default.Get("notification_icon_v1", "app");
+#else
         get => Preferences.Default.Get("notification_icon_v1", "message");
+#endif
         set => Preferences.Default.Set("notification_icon_v1", value);
     }
 

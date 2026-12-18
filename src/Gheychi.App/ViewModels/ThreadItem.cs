@@ -67,6 +67,8 @@ public sealed class ThreadItem : INotifyPropertyChanged
 
     /// <summary>What the smart folders look at; set when the inbox is built.</summary>
     public bool IsContact { get; init; }
+    public string ContactGroup { get; init; } = string.Empty;
+    public bool ShowContactGroup => ContactGroup.Length > 0;
     public bool IsSender { get; init; }
     public bool HasCode { get; init; }
 

@@ -1,0 +1,28 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:Gheychi.App.ViewModels"
+             xmlns:theme="clr-namespace:Gheychi.App.Theming"
+             xmlns:ui="clr-namespace:Gheychi.App.Ui"
+             x:Class="Gheychi.App.Controls.SamsungContactRow" x:DataType="vm:ThreadItem">
+    <StackPanel>
+        <TextBlock IsVisible="{Binding ShowContactGroup}" Text="{Binding ContactGroup}" Margin="20,0,0,8"
+                   FontFamily="{x:Static theme:MessageAppearance.Font}" FontSize="13" FontWeight="SemiBold"
+                   Foreground="{x:Static theme:MessageAppearance.Secondary}" />
+        <Border Background="{Binding SectionFill}" CornerRadius="{Binding SectionRadius}" ClipToBounds="True">
+            <Grid MinHeight="52">
+                <Grid Margin="20,6,16,6" ColumnDefinitions="36,*" ColumnSpacing="20">
+                    <Border Width="36" Height="36" CornerRadius="18" Background="{Binding AvatarBgColor}"
+                            VerticalAlignment="Center" ui:AvatarPhoto.Address="{Binding PhotoAddress}">
+                        <ui:AvatarText Text="{Binding SamsungInitials}" FontSize="16"
+                                       FontFamily="{x:Static theme:MessageAppearance.Font}" Foreground="White" />
+                    </Border>
+                    <TextBlock Grid.Column="1" Text="{Binding Name}" FontFamily="{x:Static theme:MessageAppearance.Font}"
+                               FontSize="15" FontWeight="Bold" Foreground="{x:Static theme:MessageAppearance.Name}"
+                               VerticalAlignment="Center" TextTrimming="CharacterEllipsis" MaxLines="1" />
+                </Grid>
+                <Border IsVisible="{Binding ShowSeparator}" Height="1" Margin="76,0,16,0"
+                        VerticalAlignment="Bottom" Background="{x:Static theme:MessageAppearance.Separator}" />
+            </Grid>
+        </Border>
+    </StackPanel>
+</UserControl>
